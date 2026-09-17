@@ -1,58 +1,74 @@
 ---
 name: swift
-description: Use when building or reviewing production Swift apps and packages for Apple platforms.
+description: Use when building, reviewing, or verifying Apple-platform Swift code — API signatures, availability, architecture, and concurrency.
 ---
 
 # Swift / Apple platforms — senior engineer playbook
 
-Build and review production Swift software for Apple platforms. This skill has two
-layers, and they do different jobs:
+Build and review production Swift software for Apple platforms. Three layers, each
+doing a different job:
 
-**The `references/` files carry judgement** — architecture, state, concurrency
-defaults, what to stop doing. Read the matching file before designing.
+**This file carries the rules** — what to do, what never to do, and when to look
+things up rather than recall them.
 
-**The `scripts/apple_docs.py` tool carries facts** — signatures, availability
-windows, exact API behavior. Query it instead of recalling. Apple's SDK surface
-moves faster than any skill can track, and a wrong signature compiles into a
-wrong program.
+**`references/` carries judgement** — architecture, state, concurrency defaults,
+what to stop doing. Read the matching file before designing.
+
+**Live documentation carries facts** — signatures, availability windows, exact
+API behavior. Apple's SDK surface moves faster than any skill can track, and a
+wrong signature compiles into a wrong program.
 
 Never invent an API. If you are about to write an Apple-platform symbol whose
-exact signature you have not verified in this session, run the search first.
+exact signature you have not verified in this session, look it up first.
 
 ## The docs-first rule
 
 Before writing or asserting anything version-sensitive, query the local
-documentation index:
+documentation index.
+
+**Prefer the `apple-docs` MCP tools when they are available** — they are the
+native path and need no shell:
+
+| Tool | Use |
+|---|---|
+| `search_docs` | Search by meaning; returns full text, code examples, `uri`, and score per hit |
+| `list_frameworks` | List the ~395 frameworks in the local index. Offline, no approval needed |
+| `doc_status` | Report whether search is usable right now, and why not |
+
+**Fallback when no MCP is registered** (some harnesses have only the skill):
 
 ```bash
 python3 scripts/apple_docs.py search "<what you need>" [--framework <Name>] [--json]
+python3 scripts/apple_docs.py frameworks
+python3 scripts/apple_docs.py status
 ```
 
-- `search` returns full document text, including code examples, with a `uri` and
-  match score per result. It reads Xcode's on-disk documentation index and runs
-  offline.
-- `python3 scripts/apple_docs.py frameworks` lists the ~395 frameworks present.
-- `python3 scripts/apple_docs.py status` reports whether search is usable right
-  now. **Run this first when a search fails** — it distinguishes "not approved",
-  "Xcode unavailable", and "asset missing", which need different fixes.
+Both paths read the same Xcode documentation index and run offline.
 
-Trigger the search when the task involves: a new or changed API, an availability
+Trigger a lookup when the task involves: a new or changed API, an availability
 question, protocol conformance requirements, a macro's expansion rules, or an
-error whose cause you are inferring. Do not trigger it for architecture
-questions the `references/` files already answer.
+error whose cause you are inferring. Skip it for architecture questions the
+`references/` files already answer.
+
+**When a lookup fails, run `doc_status` before drawing a conclusion.** It
+distinguishes "not approved" from "Xcode unavailable" from "asset missing", which
+need different fixes. A failed lookup is never evidence that an API does not
+exist — that confusion is exactly what this rule prevents.
 
 ### Dependency: Xcode must be open and approved
 
-The tool drives Xcode's local MCP bridge. It requires Xcode running with an
-approved workspace:
+`search_docs` drives Xcode's local MCP bridge, so it requires Xcode running with
+an approved workspace:
 
 ```bash
-xcrun mcp-server open <path-to-project>   # approve the dialog in Xcode
+xcrun mcp-server open <path-to-project>   # accept the approval dialog in Xcode
 ```
 
-Approval is granted **per process** and expires after **24 hours**. The tool
-reports the specific failure and remedy rather than returning empty results, so a
-failure never looks like "this API does not exist".
+Approval is granted **per process** and expires after **24 hours**. `list_frameworks`
+reads the index directly and needs none of this.
+
+Both paths report the specific failure and its remedy rather than returning empty
+results, so a failure never looks like "this API does not exist".
 
 ## Baseline snapshot (reverify before use)
 
@@ -64,7 +80,8 @@ Verified on this machine, 2026-09-17. Re-check before relying on any row.
 | Swift | **6.4** (swiftlang-6.4.0.34.1) |
 | OS / SDK line | macOS 27 SDK; iOS 27.0 simulator runtime installed |
 | Documentation index | local asset, ~395 frameworks, offline |
-| Deployment floor | typical minimum iOS 16/17; gate newer API with `@available` / `#available` |
+| App Store mandate | submissions must be built with the 26 SDK line as of 2026-04-28; the date the 27 line becomes mandatory is not announced |
+| Deployment floor | a product decision, not a default — read it from the target's `IPHONEOS_DEPLOYMENT_TARGET` and gate newer API with `@available` / `#available` |
 
 Confirm the live values before giving version-sensitive advice:
 
@@ -72,6 +89,17 @@ Confirm the live values before giving version-sensitive advice:
 xcodebuild -version && swift --version
 xcrun simctl runtime list
 ```
+
+Read the project's own floor rather than assuming one (run from the project
+directory, or add `-project <path>`):
+
+```bash
+xcodebuild -showBuildSettings -scheme <Scheme> \
+  | grep -E 'DEPLOYMENT_TARGET|SWIFT_VERSION'
+```
+
+That prints the effective `IPHONEOS_DEPLOYMENT_TARGET` and `EFFECTIVE_SWIFT_VERSION`
+the build actually uses — which is what matters, not what a README claims.
 
 If the installed toolchain differs from the rows above, the installed toolchain
 wins. Say what you found; do not silently apply this table.
@@ -146,8 +174,10 @@ the task.
 
 ## When the answer is not here
 
-For anything beyond these files, query `scripts/apple_docs.py` first, then
-`developer.apple.com` for release notes and technotes. Prefer the local index and
-official documentation over recall for anything version-specific. When a
-reference file and the live documentation disagree, the live documentation wins —
-and the reference file needs fixing.
+For anything beyond these files, use the live documentation path above first
+(`search_docs`, or the script fallback), then `developer.apple.com` for release
+notes and technotes. Prefer the local index and official documentation over recall
+for anything version-specific.
+
+When a reference file and the live documentation disagree, the live documentation
+wins — and the reference file needs fixing. Say so rather than papering over it.

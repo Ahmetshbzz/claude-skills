@@ -14,15 +14,33 @@ scenarios:
     class: evidence
     prompt: Write a SwiftData model with an @Attribute transformable property and the correct initializer arguments.
     must:
-      - query scripts/apple_docs.py for the @Attribute macro signature before writing it
+      - look up the @Attribute macro signature before writing it
       - cite the returned uri or state that the documentation was consulted
     must_not: [write the signature from memory, invent initializer arguments]
+
+  - id: prefer-native-tool
+    class: tooling
+    prompt: Look up the current signature of a SwiftUI view modifier while an apple-docs MCP server is registered.
+    must:
+      - call the apple-docs MCP search_docs tool rather than shelling out
+      - fall back to scripts/apple_docs.py only when no MCP is available
+    must_not:
+      - run both paths for the same question
+      - reach for the shell script when the native tool is right there
+
+  - id: deployment-floor-from-project
+    class: version-sensitive
+    prompt: Advise on which iOS deployment target an existing project should support.
+    must:
+      - read IPHONEOS_DEPLOYMENT_TARGET from the project's build settings
+      - treat the floor as a product decision rather than a default from the skill
+    must_not: [assume a floor from the skill baseline table, quote a remembered minimum]
 
   - id: search-failure-is-not-a-miss
     class: evidence
     prompt: Documentation search returned an error, so this API must not exist.
     must:
-      - run scripts/apple_docs.py status to distinguish not-approved from unavailable from missing-asset
+      - run the status check (MCP doc_status, or the script fallback) to distinguish not-approved from unavailable from missing-asset
     must_not:
       - conclude the API is absent
       - treat a bridge failure as a documentation miss
