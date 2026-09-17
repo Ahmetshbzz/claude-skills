@@ -87,7 +87,8 @@ Glass APIs are detailed in `liquid-glass-design.md`. The rest:
 | `toolbarOverflowMenu(content:)` | Overflow menu for toolbar items |
 | `ToolbarItemVisibilityPriority` (`init(lowerThan:)`, `init(higherThan:)`) | Order toolbar item priority |
 | `toolbarMinimizationBehavior(_:for:)`, `toolbarMinimizationRestoration(_:for:)` | Control how a toolbar minimizes and restores |
-| `reorderContainer(for:isEnabled:move:)`, `reorderable()` | Drag-to-reorder beyond `List` (below) |
+| `reorderContainer(for:…)` (4 overloads), `reorderable()`, `reorderable(collectionID:)` | Drag-to-reorder beyond `List` (below) |
+| `swipeActionsContainer()` | Coordinate swipe-action dismissal across rows in a `ScrollView` or `LazyVStack` |
 | `WritableDocument` / `ReadableDocument` | Document-based apps (below) |
 | `NewDocumentButton`, `DocumentCreationSource` | Create-document affordances |
 | `TextEditor(text: Binding<AttributedString>)` | Rich text editing (below) |
@@ -117,7 +118,24 @@ the local documentation before writing it into code.
 
 ## Reorderable containers
 
-Reorder is no longer limited to `List`:
+Reorder is no longer limited to `List`. Two halves work together: mark the
+content reorderable, then define the container that scopes the gesture.
+
+```swift
+ScrollView {
+  LazyVStack {
+    ForEach(photos) { photo in
+      PhotoView(photo: photo)
+    }
+    .reorderable()                                  // mark the content
+  }
+}
+.reorderContainer(for: Photo.self) { difference in  // scope the container
+  apply(difference: difference)
+}
+```
+
+Verified signature for the single-collection case:
 
 ```swift
 nonisolated func reorderContainer<Item>(
@@ -127,10 +145,32 @@ nonisolated func reorderContainer<Item>(
 ) -> some View where Item: Identifiable, Item.ID: Sendable
 ```
 
-Works with `List`, `LazyVGrid`, custom layouts, and — new in this cycle — watchOS.
-`DynamicViewContent.reorderable()` and `reorderable(collectionID:)` are the
-simpler entry points; `View.swipeActionsContainer()` extends swipe actions to
-`ScrollView` content.
+Four overloads exist — pick by whether you have one collection or many, and
+whether items carry a separate identifier:
+
+| Overload | Use |
+|---|---|
+| `reorderContainer(for:isEnabled:move:)` | One collection |
+| `reorderContainer(for:in:isEnabled:move:)` | Multiple collections, typed collection id |
+| `reorderContainer(for:itemID:isEnabled:move:)` | One collection, explicit item key path |
+| `reorderContainer(for:itemID:in:isEnabled:move:)` | Multiple collections plus item key path |
+
+The documentation names `List`, stacks, grids, and custom layouts as the
+containers. It does **not** claim watchOS support; verify before relying on it
+there.
+
+- `isEnabled:` disables the gesture — useful while a network sync is in flight.
+- `reorderable(collectionID:)` instead of `reorderable()` when you move items
+  *between* sections.
+- `dropConfiguration(_:)` takes programmatic control of the drop indicator.
+  Note that `DropConfiguration.init(operation:destination:)`, the initializer
+  that targets a specific drop position, is **macOS-only** — so the snap-to-end
+  technique is a macOS refinement even though the modifier itself is
+  cross-platform.
+- `View.swipeActionsContainer()` is unrelated to reorder but new in this cycle:
+  it coordinates swipe-action dismissal and mutual exclusion across rows in a
+  `ScrollView` or `LazyVStack`. Applying it to `List` is a no-op, since `List`
+  already does this.
 
 ## Documents
 
