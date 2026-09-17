@@ -1,0 +1,4 @@
+interface:
+  display_name: "HeroUI Native"
+  short_description: "HeroUI Native mobil uygulamaları"
+  default_prompt: "Use $heroui-native to build or review a production HeroUI Native mobile interface."

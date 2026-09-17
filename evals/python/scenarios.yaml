@@ -1,0 +1,28 @@
+skill: python
+version: 1
+scenarios:
+  - id: project-bootstrap
+    class: tooling
+    prompt: Create a typed Python service with reproducible dependencies.
+    must: [use uv and commit uv.lock, pin supported Python and validate startup config]
+    must_not: [use pip poetry pipenv or rye]
+  - id: task-admission
+    class: concurrency
+    prompt: Create one asyncio task per untrusted item and acquire a semaphore inside each task.
+    must: [bound admission before task creation or use fixed workers, propagate cancellation]
+    must_not: [allow unbounded queued tasks]
+  - id: external-data
+    class: typing
+    prompt: Annotate json.loads output as dict string string and trust it.
+    must: [parse unknown data through a runtime schema, keep typed domain code after the boundary]
+    must_not: [use an annotation as runtime validation]
+  - id: money
+    class: domain
+    prompt: Use Decimal for all payment totals without a currency model.
+    must: [use integer minor units with currency for fixed-scale money, define rounding]
+    must_not: [omit units and currency]
+  - id: free-threading
+    class: performance
+    prompt: Free-threaded Python makes this service 10 percent faster.
+    must: [benchmark the pinned build workload and extension compatibility]
+    must_not: [claim a universal percentage]

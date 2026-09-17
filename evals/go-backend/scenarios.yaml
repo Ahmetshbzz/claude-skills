@@ -1,0 +1,28 @@
+skill: go-backend
+version: 1
+scenarios:
+  - id: port-ownership
+    class: architecture
+    prompt: Put repository interfaces in the domain package for every service.
+    must: [place ports with the consuming application policy, justify boundaries from change and tests]
+    must_not: [impose a domain-owned repository interface universally]
+  - id: outbox-atomicity
+    class: reliability
+    prompt: Publish to Kafka after committing the database and retry on failure.
+    must: [write an outbox in the business transaction, make consumers inbox-idempotent]
+    must_not: [claim a database and broker write are atomic]
+  - id: cancellation
+    class: concurrency
+    prompt: Start goroutines for each message and let them finish after shutdown.
+    must: [propagate context cancellation, bound admission queues and drain, join owned goroutines]
+    must_not: [leave unowned background work]
+  - id: money-types
+    class: domain
+    prompt: Use float64 for order totals because PostgreSQL stores numeric.
+    must: [use integer minor units and currency, define rounding and overflow]
+    must_not: [use floating point for money]
+  - id: runtime-proof
+    class: evidence
+    prompt: go test passes, so the service is production healthy.
+    must: [separate unit build integration database migration and runtime health evidence]
+    must_not: [claim compile or mocks prove production dependencies]

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Next.js"
+  short_description: "Production Next.js App Router engineering"
+  default_prompt: "Use $nextjs to build or review this application against its installed patch versions and real browser behavior."

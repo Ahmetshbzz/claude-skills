@@ -1,0 +1,4 @@
+interface:
+  display_name: "Go Backend"
+  short_description: "Production Go service and library engineering"
+  default_prompt: "Use $go-backend to implement or review this Go system against its actual module, runtime, and production boundaries."

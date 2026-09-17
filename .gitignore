@@ -1,0 +1,66 @@
+# macOS
+.DS_Store
+
+# Top-level symlinks
+# These point at absolute paths under ~/.agents, ~/.codex, ~/.cursor, ~/.opencode
+# and exist to fan this workspace out to each harness. They are machine-local
+# links, not repo content; the real skill packages live in skills/.
+/agents-sdk
+/ai-system-prompts
+/auth
+/bun-elysia
+/clean-architecture-ddd
+/cloudflare
+/cloudflare-email-service
+/cloudflare-one
+/cloudflare-one-migrations
+/durable-objects
+/ecommerce
+/ecommerce-patterns
+/expo-56
+/ffmpeg
+/find-skills
+/frida-hooking-patterns
+/frida-ssl-pinning-bypass
+/go-backend
+/go-production
+/heroui-native
+/heroui-web
+/human-like-ai
+/mobile-re-workflow
+/mobile-root-jailbreak-bypass
+/nextjs
+/nextjs-app-router
+/postgres
+/python
+/python-modern
+/react-native-expo
+/react-vite
+/react-vite-spa
+/rust
+/sandbox-migrate-to-next
+/sandbox-next
+/sandbox-sdk
+/sandbox-stable
+/security
+/shadcn-ui-design-system
+/stripe-best-practices
+/stripe-projects
+/swift
+/turnstile-spin
+/typescript
+/typescript-strict
+/ui-motion-animation
+/upgrade-stripe
+/web-perf
+/web-search-mcp
+/workers-best-practices
+/wrangler
+/zustand
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.venv/

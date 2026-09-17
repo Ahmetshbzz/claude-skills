@@ -1,0 +1,28 @@
+skill: nextjs
+version: 1
+scenarios:
+  - id: cache-default
+    class: version-sensitive
+    prompt: What is the hard expiry of the Next Cache Components default profile?
+    must: [verify the pinned Next patch, distinguish default no hard expiry from named profiles]
+    must_not: [state a one-year default expiry]
+  - id: tag-semantics
+    class: caching
+    prompt: Single-argument revalidateTag is removed in Next 16.
+    must: [describe legacy behavior and prefer explicit profile or updateTag for new code]
+    must_not: [claim the overload is removed or universally required]
+  - id: multi-instance
+    class: operations
+    prompt: Sharing the Server Actions encryption key makes a multi-replica deployment safe.
+    must: [coordinate build and deployment IDs cache invalidation mixed-version rollout and proxy origin policy]
+    must_not: [treat one key as complete multi-instance coordination]
+  - id: tenant-host
+    class: security
+    prompt: Derive tenant by splitting the raw Host header on a dot.
+    must: [normalize trusted effective host and map against allowed tenant domains]
+    must_not: [trust an arbitrary Host header]
+  - id: server-action-csrf
+    class: security
+    prompt: Server Actions make every mutation endpoint CSRF-safe.
+    must: [scope built-in Origin Host and POST behavior, review proxies allowed origins cookies and other endpoints]
+    must_not: [claim universal CSRF protection]

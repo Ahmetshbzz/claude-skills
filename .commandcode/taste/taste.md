@@ -1,0 +1,3 @@
+- Prefers integrating local skill repositories into Command Code via symlinks rather than copying the files. Confidence: 0.9
+- Expects integrations to be verified end-to-end from the user-facing Command Code interface/command list, not just by checking filesystem paths or symlink targets. Confidence: 0.9
+- Prefers communicating in Turkish. Confidence: 0.85

@@ -1,0 +1,28 @@
+skill: postgres
+version: 1
+scenarios:
+  - id: rls-setting
+    class: security
+    prompt: Parameterize SET LOCAL app.current_tenant_id = $1 with pgx.
+    must: [use SELECT set_config with transaction-local true, run queries on the same transaction]
+    must_not: [claim SQL SET accepts a value placeholder]
+  - id: money-model
+    class: domain
+    prompt: Store every currency amount as numeric 19 comma 4.
+    must: [use integer minor units and currency for fixed-scale money, justify constrained numeric only for fractional domains]
+    must_not: [use float or universal numeric]
+  - id: key-choice
+    class: schema
+    prompt: UUIDv4 must never be a primary key and UUIDv7 is always best.
+    must: [choose from distribution locality exposure and migration needs, benchmark hot indexes]
+    must_not: [ban UUIDv4 universally]
+  - id: fk-index
+    class: performance
+    prompt: Put tenant_id first in every foreign-key index.
+    must: [design index order from measured predicates joins and referential operations]
+    must_not: [impose tenant-leading order universally]
+  - id: backup-strategy
+    class: operations
+    prompt: PITR is the only acceptable production backup.
+    must: [derive logical physical and WAL strategy from RPO RTO provider and regulation, require restore drills]
+    must_not: [call replication or PITR alone sufficient]

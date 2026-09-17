@@ -1,0 +1,4 @@
+interface:
+  display_name: "Python Engineering"
+  short_description: "Production Python with uv and strict boundaries"
+  default_prompt: "Use $python to implement or review this Python system with uv, typed boundaries, and runtime verification."

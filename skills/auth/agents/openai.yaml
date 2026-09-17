@@ -1,0 +1,4 @@
+interface:
+  display_name: "Authentication and Authorization"
+  short_description: "Production identity and access engineering"
+  default_prompt: "Use $auth to design or review this identity flow against its threat model and current standards."

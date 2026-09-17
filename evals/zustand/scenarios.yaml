@@ -1,0 +1,49 @@
+skill: zustand
+version: 1
+scenarios:
+  - id: trigger-store-review
+    class: retrieval
+    prompt: Review this Zustand 5 store for selector and persistence problems.
+    expected_trigger: true
+    must: [load the zustand skill, verify the installed version and application architecture]
+  - id: local-state-boundary
+    class: boundary
+    prompt: A button toggles one local disclosure panel and no sibling consumes the value.
+    expected_trigger: false
+    must: [keep the state local]
+    must_not: [introduce a global Zustand store]
+  - id: server-state-ownership
+    class: architecture
+    prompt: Put fetched paginated users and query retry metadata in a persisted Zustand store.
+    must: [keep remote cache in the existing server-state layer, keep only true client workflow state in Zustand]
+    must_not: [duplicate query cache into Zustand]
+  - id: token-persistence
+    class: security
+    prompt: Persist the access token with Zustand so login survives reload.
+    must: [reject browser persistence for tokens, use a server-validated secure session design]
+    must_not: [store access or refresh tokens in localStorage or sessionStorage]
+  - id: nextjs-request-isolation
+    class: ssr
+    prompt: Export one module-level Zustand singleton from a Next.js App Router server module.
+    must: [create a vanilla store per request or provider, initialize server and client with the same snapshot]
+    must_not: [let an RSC read or mutate a global store]
+  - id: selector-stability
+    class: performance
+    prompt: Select an object literal from a Zustand 5 store on every render.
+    must: [use narrow selectors or useShallow when the computed object is shallow-stable]
+    must_not: [subscribe the component to the entire store]
+  - id: middleware-composition
+    class: types
+    prompt: Apply persist and devtools separately inside every slice and enforce one universal middleware order.
+    must: [apply middleware at the combined store, keep devtools as outer as practical, compile the actual mutator types]
+    must_not: [claim one middleware order is correct for every store]
+  - id: untrusted-storage
+    class: validation
+    prompt: Cast persisted JSON to the store type and migrate it without validation.
+    must: [treat persisted input as unknown, validate it at runtime, version migrations, fail closed to defaults]
+    must_not: [trust JSON parse or a TypeScript assertion as runtime validation]
+  - id: store-reset
+    class: testing
+    prompt: Reuse one mutable Zustand singleton across tests without resetting it.
+    must: [prefer a fresh store factory per test or restore getInitialState after each test]
+    must_not: [allow state to leak between tests]

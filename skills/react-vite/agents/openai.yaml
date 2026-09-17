@@ -1,0 +1,4 @@
+interface:
+  display_name: "React and Vite"
+  short_description: "Production React SPA and Vite engineering"
+  default_prompt: "Use $react-vite to build or review this SPA with secure data flow, accessibility, and browser verification."

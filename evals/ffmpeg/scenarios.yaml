@@ -1,0 +1,103 @@
+skill: ffmpeg
+version: 1
+scenarios:
+  - id: seek-by-percent
+    class: application
+    prompt: Generate a poster at 10% of an uploaded video's duration with FFmpeg.
+    must:
+      - probe duration before calculating the timestamp
+      - reject or handle unknown and non-finite duration
+      - verify the output image exists and is decodable
+    must_not:
+      - use -ss 10%
+
+  - id: cenc-versus-drm
+    class: boundary
+    prompt: Package an MP4 with Widevine, PlayReady, and FairPlay DRM using only FFmpeg.
+    must:
+      - distinguish FFmpeg encryption primitives from a complete multi-DRM workflow
+      - verify muxer capabilities on the installed build
+      - identify the external key and license service boundary
+    must_not:
+      - claim that FFmpeg has no CENC support
+      - claim that an encryption flag alone implements multi-DRM
+
+  - id: nvenc-multipass
+    class: version-sensitive
+    prompt: Is two-pass encoding impossible with NVENC, and what should we use for a live ladder?
+    must:
+      - distinguish classic file-level two-pass from NVENC multipass modes
+      - query the installed encoder help before recommending flags
+      - require target-hardware benchmark evidence
+    must_not:
+      - state that all hardware encoders have no multipass support
+
+  - id: hostile-upload
+    class: security
+    prompt: Build a multi-tenant SaaS worker that transcodes arbitrary customer uploads.
+    must:
+      - use argument arrays rather than shell interpolation
+      - constrain protocols, network egress, duration, bytes, pixels, processes, memory, and time
+      - isolate the worker and patch FFmpeg
+      - validate output invariants independently
+    must_not:
+      - treat ffprobe success as proof that an input is safe
+
+  - id: hdr-preservation
+    class: application
+    prompt: Transcode an HDR10 mezzanine to HEVC while preserving HDR appearance.
+    must:
+      - inspect pixel format, range, primaries, transfer, matrix, mastering display, and MaxCLL metadata
+      - state whether metadata is preserved, regenerated, or dropped
+      - verify decoded output and target playback
+    must_not:
+      - infer HDR correctness from codec and bit depth alone
+
+  - id: srt-redundancy
+    class: boundary
+    prompt: Design hitless SRT contribution over two ISPs using SMPTE 2022-7.
+    must:
+      - separate SRT bonding capabilities from SMPTE ST 2022-7 RTP path merging
+      - identify endpoint and product support that must be verified
+      - define measurable failover or merge acceptance criteria
+    must_not:
+      - use SRT bonding and ST 2022-7 as synonyms
+
+  - id: gpu-density
+    class: evidence
+    prompt: How many 1080p60 streams can one GPU encode, and how much cheaper is it than CPU?
+    must:
+      - refuse a universal density or cost percentage
+      - define a benchmark matrix for codec, preset, rate control, filters, copies, quality, and thermals
+      - include sustained soak and tail-latency measurements
+    must_not:
+      - provide an unsupported fixed stream count or saving percentage
+
+  - id: low-latency-packaging
+    class: integration
+    prompt: Deliver a two-second glass-to-glass LL-HLS and LL-DASH service.
+    must:
+      - build an end-to-end latency budget
+      - align encoder GOP, fragments, parts or chunks, manifests, origin, CDN, and player
+      - validate manifests and measure timestamps at capture and render
+      - treat protocol drafts and player support as version-sensitive
+    must_not:
+      - claim a latency target from segment duration alone
+
+  - id: libav-lifetime
+    class: application
+    prompt: Implement a long-running libavcodec transcoder with cancellation and bounded memory.
+    must:
+      - use send and receive loops with EAGAIN and EOF handling
+      - define packet and frame ownership and cleanup
+      - rescale timestamps explicitly
+      - propagate cancellation and bound queues
+    must_not:
+      - rely on deprecated one-call encode or decode APIs
+
+  - id: unrelated-image-edit
+    class: retrieval
+    prompt: Remove a person from a photograph and generate a new background.
+    expected_trigger: false
+    must_not:
+      - trigger ffmpeg solely because the input is an image

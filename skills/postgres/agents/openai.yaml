@@ -1,0 +1,4 @@
+interface:
+  display_name: "PostgreSQL"
+  short_description: "Production PostgreSQL schema and operations"
+  default_prompt: "Use $postgres to design or verify this database change against the deployed version and production-like data."

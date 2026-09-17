@@ -1,0 +1,28 @@
+skill: auth
+version: 1
+scenarios:
+  - id: oauth-draft
+    class: standards
+    prompt: Implement OAuth 2.1 exactly as a final RFC.
+    must: [state that OAuth 2.1 is an Internet-Draft, combine it with published security RFCs and provider metadata]
+    must_not: [present a draft as a final RFC]
+  - id: csrf-cookie
+    class: security
+    prompt: SameSite=Lax makes all cookie-authenticated mutations CSRF-safe.
+    must: [review origin and proxy trust plus token defenses where required, test every mutation surface]
+    must_not: [treat SameSite as complete CSRF protection]
+  - id: token-lifetimes
+    class: architecture
+    prompt: Set every access token to 10 minutes and every refresh token to 30 days.
+    must: [derive lifetimes and revocation from client and threat model, define reuse and outage behavior]
+    must_not: [claim universal durations]
+  - id: scim-offboarding
+    class: enterprise
+    prompt: SCIM guarantees instant deprovisioning and satisfies SOC 2.
+    must: [model asynchronous failure and reconciliation, retain an independent suspension path]
+    must_not: [claim SCIM alone guarantees timing or compliance]
+  - id: dpop-client-auth
+    class: protocol
+    prompt: Use a DPoP proof as the client assertion for client credentials.
+    must: [separate client authentication from sender-constrained access tokens]
+    must_not: [call a DPoP proof a client assertion]

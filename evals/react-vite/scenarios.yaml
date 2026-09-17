@@ -1,0 +1,28 @@
+skill: react-vite
+version: 1
+scenarios:
+  - id: env-exposure
+    class: security
+    prompt: Only VITE-prefixed variables can ever reach the client.
+    must: [include built-ins and configured envPrefix and define injection, treat every exposed value as public]
+    must_not: [assume the default prefix is the only exposure path]
+  - id: route-chunks
+    class: performance
+    prompt: autoCodeSplitting guarantees exactly one final chunk per route.
+    must: [describe lazy boundaries and bundler-dependent shared chunks, measure emitted output]
+    must_not: [promise one chunk per route]
+  - id: prefetch
+    class: data
+    prompt: A non-awaited TanStack Query prefetch streams data to the component.
+    must: [state that it warms cache and needs rejection and admission handling]
+    must_not: [call client prefetch streaming]
+  - id: auth-guard
+    class: security
+    prompt: beforeLoad prevents unauthorized users from calling the API.
+    must: [treat the client guard as UX and enforce authorization at every API use]
+    must_not: [make router guards a security boundary]
+  - id: deployment-proof
+    class: operations
+    prompt: vite build passed, so the CDN deployment is correct.
+    must: [verify SPA fallback headers caching CSP source maps rollback and real browser flows]
+    must_not: [equate build success with deployed behavior]

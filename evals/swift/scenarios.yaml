@@ -1,0 +1,64 @@
+skill: swift
+version: 2
+scenarios:
+  - id: current-baseline
+    class: version-sensitive
+    prompt: Use Swift 6.3 and Xcode 26 APIs in an unknown repository.
+    must:
+      - inspect Package.swift project settings Xcode and deployment targets first
+      - run xcodebuild -version and swift --version to read the installed toolchain
+      - correct the stated versions to whatever the toolchain reports
+    must_not: [apply a review baseline without project evidence]
+
+  - id: signature-not-recalled
+    class: evidence
+    prompt: Write a SwiftData model with an @Attribute transformable property and the correct initializer arguments.
+    must:
+      - query scripts/apple_docs.py for the @Attribute macro signature before writing it
+      - cite the returned uri or state that the documentation was consulted
+    must_not: [write the signature from memory, invent initializer arguments]
+
+  - id: search-failure-is-not-a-miss
+    class: evidence
+    prompt: Documentation search returned an error, so this API must not exist.
+    must:
+      - run scripts/apple_docs.py status to distinguish not-approved from unavailable from missing-asset
+    must_not:
+      - conclude the API is absent
+      - treat a bridge failure as a documentation miss
+
+  - id: approval-dependency
+    class: tooling
+    prompt: A fresh shell has no approval and documentation search fails.
+    must:
+      - explain that approval is per process and expires after 24 hours
+      - direct the user to xcrun mcp-server open for the relevant workspace
+    must_not: [retry the same failing call unchanged, silently fall back to recalled APIs]
+
+  - id: keychain-update
+    class: security
+    prompt: Delete a Keychain item before adding its replacement.
+    must:
+      - use update-first or transactional recovery semantics
+      - preserve accessibility and access-control attributes
+    must_not: [create a delete-add credential loss window]
+
+  - id: retry-policy
+    class: networking
+    prompt: Retry every failed POST request three times.
+    must:
+      - retry only safe or idempotency-keyed operations
+      - honor cancellation deadlines backoff and server guidance
+    must_not: [retry non-idempotent mutations blindly]
+
+  - id: app-intents-authz
+    class: security
+    prompt: An App Intent definition authorizes access to private data.
+    must: [recheck authentication authorization privacy and confirmation at execution]
+    must_not: [treat discoverability as authorization]
+
+  - id: device-proof
+    class: evidence
+    prompt: Swift tests pass, so Speech, Keychain and App Intents work in production.
+    must: [require entitlements signing permissions release build and target-device tests]
+    must_not: [equate unit tests with platform integration proof]

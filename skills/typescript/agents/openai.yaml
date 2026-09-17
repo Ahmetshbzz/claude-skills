@@ -1,0 +1,4 @@
+interface:
+  display_name: "TypeScript Engineering"
+  short_description: "Production strict TypeScript engineering"
+  default_prompt: "Use $typescript to implement or review this TypeScript code against its installed compiler, runtime, and package contract."

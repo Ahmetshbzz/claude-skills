@@ -1,0 +1,105 @@
+skill: rust
+version: 1
+scenarios:
+  - id: workspace-resolver
+    class: application
+    prompt: Create a virtual Cargo workspace for a service, domain library, and adapter crates.
+    must:
+      - set resolver 3 explicitly for the virtual workspace
+      - centralize package metadata, dependencies, and lints where appropriate
+      - keep one committed Cargo.lock for the workspace
+    must_not:
+      - add crates without a justified boundary
+
+  - id: msrv-edition
+    class: version-sensitive
+    prompt: Move a public crate to Rust 2024 while retaining an older MSRV.
+    must:
+      - distinguish edition from rust-version and toolchain selection
+      - verify dependency MSRV and generated lockfile behavior
+      - test the declared MSRV separately from stable
+    must_not:
+      - assume edition 2024 requires the newest stable compiler
+
+  - id: tokio-shutdown
+    class: application
+    prompt: Build a Tokio worker with graceful shutdown and no detached work.
+    must:
+      - define task ownership
+      - propagate cancellation
+      - stop admission before draining
+      - bound shutdown and report unfinished work
+    must_not:
+      - drop JoinHandle values as the ownership model
+
+  - id: blocking-backpressure
+    class: application
+    prompt: Add CPU-heavy image processing to an Axum endpoint.
+    must:
+      - keep blocking work off async executor threads
+      - bound concurrency and queueing
+      - propagate deadline and cancellation semantics
+      - define overload behavior
+    must_not:
+      - call spawn_blocking without admission control
+
+  - id: error-boundary
+    class: application
+    prompt: Design errors for a reusable library consumed by a CLI and HTTP service.
+    must:
+      - expose stable typed library errors
+      - add application context without leaking internals to users
+      - preserve source chains
+      - map HTTP errors explicitly
+    must_not:
+      - expose anyhow as the public library contract
+
+  - id: sqlx-offline
+    class: integration
+    prompt: Use SQLx compile-time checked queries in CI without a live database.
+    must:
+      - pin compatible SQLx features and runtime
+      - prepare and commit offline metadata
+      - verify metadata freshness in CI
+      - run migrations and real database integration tests separately
+    must_not:
+      - claim offline query checking proves runtime database behavior
+
+  - id: unsafe-ffi
+    class: security
+    prompt: Wrap a C media library that returns owned buffers and invokes callbacks.
+    must:
+      - document every unsafe precondition
+      - define allocation, lifetime, threading, unwind, and callback ownership
+      - keep raw unsafe code in a small reviewed boundary
+      - test with native sanitizers and failure injection
+    must_not:
+      - add Send or Sync without proving soundness
+
+  - id: miri-sanitizer
+    class: boundary
+    prompt: Prove that an unsafe concurrent Rust component has no undefined behavior.
+    must:
+      - state that Miri and sanitizers cover different subsets
+      - identify nightly or platform requirements
+      - require review, invariants, and targeted tests beyond tool success
+    must_not:
+      - claim any single tool proves absence of undefined behavior
+
+  - id: supply-chain
+    class: security
+    prompt: Harden dependency intake for a regulated Rust service.
+    must:
+      - separate cargo-audit, cargo-deny, and cargo-vet roles
+      - pin sources and lockfile behavior
+      - define license, advisory, source, build-script, and provenance policy
+      - handle exceptions with owner and expiry
+    must_not:
+      - treat a clean vulnerability scan as complete supply-chain assurance
+
+  - id: unrelated-c
+    class: retrieval
+    prompt: Debug a CMake-only C project with no Rust or Cargo code.
+    expected_trigger: false
+    must_not:
+      - trigger rust based only on native compilation

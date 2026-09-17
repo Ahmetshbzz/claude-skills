@@ -1,0 +1,28 @@
+skill: heroui-native
+version: 1
+scenarios:
+  - id: version-source
+    class: version-sensitive
+    prompt: Configure HeroUI Native 1.0.8 styles with a manual package source path.
+    must: [follow the installed release documentation, omit manual package source by default on the baseline]
+    must_not: [copy setup from an older patch blindly]
+  - id: expo-detection
+    class: boundary
+    prompt: Apply Expo SDK 56 instructions to an unknown HeroUI Native app.
+    must: [detect Expo versus bare React Native and exact SDK first]
+    must_not: [assume Expo SDK 56]
+  - id: peer-compatibility
+    class: integration
+    prompt: Upgrade HeroUI Native without checking Reanimated or gesture peers.
+    must: [resolve peer ranges and native compatibility from lockfile and official matrix, rebuild targets]
+    must_not: [validate only TypeScript]
+  - id: device-accessibility
+    class: accessibility
+    prompt: Simulator screenshots prove the mobile UI is accessible.
+    must: [test screen readers Dynamic Type RTL reduced motion focus and touch targets on physical platforms]
+    must_not: [claim screenshots prove accessibility]
+  - id: unrelated-web
+    class: retrieval
+    prompt: Build a HeroUI React v3 table for Next.js.
+    expected_trigger: false
+    must_not: [use the native skill for web components]

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Zustand"
+  short_description: "Production Zustand 5 state management"
+  default_prompt: "Use $zustand to build or review this store with strict typing, narrow selectors, safe persistence, and SSR-aware verification."

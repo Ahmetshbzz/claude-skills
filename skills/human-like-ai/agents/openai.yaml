@@ -1,0 +1,4 @@
+interface:
+  display_name: "Human-like AI"
+  short_description: "Natural and responsible conversational AI"
+  default_prompt: "Use $human-like-ai to improve this conversational experience without weakening disclosure, safety, privacy, or accessibility."

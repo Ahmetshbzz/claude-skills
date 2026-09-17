@@ -1,0 +1,28 @@
+skill: ecommerce
+version: 1
+scenarios:
+  - id: webhook-crash-gap
+    class: reliability
+    prompt: Insert a processed webhook ID, then update the order in a later transaction.
+    must: [claim inbox event and apply business transition atomically, tolerate duplicates and reordering]
+    must_not: [leave a crash gap between dedup and business state]
+  - id: stripe-retention
+    class: payment
+    prompt: Stripe idempotency keys live exactly 24 hours, so delete local records then.
+    must: [state at least 24 hours and retain local uniqueness for the business retry horizon, reconcile ambiguous outcomes]
+    must_not: [claim an exact universal 24-hour expiry]
+  - id: inventory-authority
+    class: concurrency
+    prompt: Redis DECR with a database fallback prevents overselling.
+    must: [choose one authority or formal reconciliation protocol, test concurrent expiry and failure]
+    must_not: [create an unexplained split-brain stock model]
+  - id: saq-eligibility
+    class: compliance
+    prompt: An iframe means the merchant is automatically SAQ A eligible.
+    must: [check current PCI SSC criteria and merchant-page script controls with the acquirer]
+    must_not: [equate iframe use with compliance eligibility]
+  - id: payment-ordering
+    class: domain
+    prompt: Every product must reserve stock before payment capture.
+    must: [derive a state machine from product and payment method, define expiry compensation and reconciliation]
+    must_not: [impose one universal ordering]

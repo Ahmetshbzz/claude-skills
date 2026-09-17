@@ -1,0 +1,4 @@
+interface:
+  display_name: "Security Engineering"
+  short_description: "Authorized defensive and offensive security"
+  default_prompt: "Use $security only within the verified authorization and evidence-handling boundary for this task."

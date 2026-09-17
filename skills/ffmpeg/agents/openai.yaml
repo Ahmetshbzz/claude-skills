@@ -1,0 +1,4 @@
+interface:
+  display_name: "FFmpeg and Media Systems"
+  short_description: "Production FFmpeg and streaming engineering"
+  default_prompt: "Use $ffmpeg to design, verify, or debug this media pipeline against the actual target build."

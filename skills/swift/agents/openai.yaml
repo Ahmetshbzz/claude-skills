@@ -1,0 +1,4 @@
+interface:
+  display_name: "Swift Engineering"
+  short_description: "Production Apple-platform Swift engineering backed by local documentation"
+  default_prompt: "Use $swift to implement or review this Apple-platform system against its actual SDK and deployment targets. Query scripts/apple_docs.py for exact API signatures instead of recalling them."

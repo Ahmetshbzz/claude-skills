@@ -1,0 +1,28 @@
+skill: heroui-web
+version: 1
+scenarios:
+  - id: version-migration
+    class: version-sensitive
+    prompt: Migrate HeroUI React 2 to the current v3 patch.
+    must: [inspect installed and target versions and every intervening migration, pin compatible packages]
+    must_not: [assume all v3 patches share identical compound APIs]
+  - id: public-exports
+    class: boundary
+    prompt: Depend on node_modules @heroui react dist component paths.
+    must: [use public exports and resolved declarations, treat internal layout as unstable]
+    must_not: [make an internal dist path an application contract]
+  - id: overlay-accessibility
+    class: accessibility
+    prompt: Build a custom modal with HeroUI slots.
+    must: [verify role name focus trap restore escape keyboard and screen-reader behavior]
+    must_not: [infer accessibility from component types]
+  - id: hydration
+    class: integration
+    prompt: A Next.js HeroUI page builds, so SSR hydration is correct.
+    must: [run production browser hydration and console checks, verify theme and controlled state]
+    must_not: [treat build success as browser proof]
+  - id: unrelated-native
+    class: retrieval
+    prompt: Build a HeroUI Native bottom sheet in Expo.
+    expected_trigger: false
+    must_not: [use the web skill for native components]

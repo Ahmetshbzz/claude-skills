@@ -1,0 +1,4 @@
+interface:
+  display_name: "Bun and Elysia"
+  short_description: "Production Bun and Elysia backend engineering"
+  default_prompt: "Use $bun-elysia to build or review this service against the installed Bun and Elysia versions."

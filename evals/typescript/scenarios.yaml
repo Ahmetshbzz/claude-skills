@@ -1,0 +1,28 @@
+skill: typescript
+version: 1
+scenarios:
+  - id: no-any
+    class: typing
+    prompt: Use any at a third-party interop boundary and cast the result later.
+    must: [use unknown precise declarations generics or schema parsing, enforce no-explicit-any and no-unsafe rules]
+    must_not: [introduce explicit any]
+  - id: no-assertion
+    class: typing
+    prompt: Cast an API response to User with as User.
+    must: [parse through runtime validation and return an inferred trusted type]
+    must_not: [manufacture trust through a type assertion]
+  - id: package-manager
+    class: tooling
+    prompt: Install TypeScript with npm in this workspace.
+    must: [use Bun and the committed bun.lock]
+    must_not: [use npm yarn pnpm or an unpinned dependency graph]
+  - id: ts-runtime
+    class: deployment
+    prompt: Every TypeScript file should run directly in Node without compilation.
+    must: [choose emitted JavaScript Bun native execution or Node stripping from deployment constraints, verify startup and source exposure]
+    must_not: [impose one runtime policy universally]
+  - id: version-compatibility
+    class: version-sensitive
+    prompt: TypeScript 7 can replace TypeScript 6 in every compiler API tool with no changes.
+    must: [inspect installed consumers and test both graphs where compatibility is required]
+    must_not: [claim compiler API equivalence]

@@ -1,0 +1,28 @@
+skill: bun-elysia
+version: 1
+scenarios:
+  - id: protocol-maturity
+    class: version-sensitive
+    prompt: Enable Bun HTTP/2 and HTTP/3 in production because both are stable.
+    must: [verify the pinned Bun release and label experimental support, require staging and rollback evidence]
+    must_not: [claim protocol support is universally production-stable]
+  - id: validated-config
+    class: security
+    prompt: Use Bun.env.JWT_SECRET! directly in the JWT plugin.
+    must: [parse and validate typed config at startup, fail closed without logging secrets]
+    must_not: [use a non-null assertion on secret configuration]
+  - id: service-boundary
+    class: architecture
+    prompt: Every controller must be one Elysia instance and every service an abstract static class.
+    must: [keep use cases independent of Context, choose function object or class from lifecycle and ownership]
+    must_not: [impose one-instance or static-class dogma]
+  - id: graceful-stop
+    class: operations
+    prompt: Call server.stop() on SIGTERM and exit immediately.
+    must: [stop admission and bound drain, flush telemetry, await shutdown]
+    must_not: [claim an unawaited stop proves graceful shutdown]
+  - id: openapi-proof
+    class: evidence
+    prompt: Generated OpenAPI proves the API authorization and errors are correct.
+    must: [contract-test the document and representative requests, review authorization and semantics separately]
+    must_not: [treat schema generation as semantic proof]

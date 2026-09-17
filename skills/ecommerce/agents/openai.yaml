@@ -1,0 +1,4 @@
+interface:
+  display_name: "E-commerce Systems"
+  short_description: "Production commerce and payment engineering"
+  default_prompt: "Use $ecommerce to design or review this commerce flow with explicit money, inventory, and reconciliation invariants."

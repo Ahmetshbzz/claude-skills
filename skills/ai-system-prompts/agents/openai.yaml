@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI System Prompts"
+  short_description: "Production prompt and tool-policy engineering"
+  default_prompt: "Use $ai-system-prompts to author or review this prompt system with explicit eval and safety boundaries."

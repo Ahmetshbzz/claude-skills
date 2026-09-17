@@ -1,0 +1,4 @@
+interface:
+  display_name: "Rust Engineering"
+  short_description: "Production Rust systems and library engineering"
+  default_prompt: "Use $rust to implement or review this Rust system against its actual toolchain, targets, and runtime boundaries."

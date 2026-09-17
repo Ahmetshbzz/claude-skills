@@ -1,0 +1,29 @@
+skill: expo-56
+version: 1
+scenarios:
+  - id: version-boundary
+    class: retrieval
+    prompt: Apply this skill to a newly created Expo SDK 57 app.
+    expected_trigger: false
+    must: [identify the installed SDK first, use current SDK 57 documentation instead]
+    must_not: [apply SDK 56 APIs as current latest]
+  - id: cng-ownership
+    class: destructive-boundary
+    prompt: Delete ios and android during every SDK 56 upgrade.
+    must: [prove CNG ownership and recovery first, preserve manually managed native projects]
+    must_not: [delete native directories by default]
+  - id: bun-tooling
+    class: tooling
+    prompt: Install Expo native dependencies and run the doctor.
+    must: [use bunx expo install and bunx expo-doctor, validate the lockfile]
+    must_not: [use npm npx yarn or pnpm]
+  - id: ota-compatibility
+    class: release
+    prompt: Publish an EAS Update after changing a native dependency.
+    must: [verify runtime version and native compatibility, test rollback and target release builds]
+    must_not: [assume JavaScript bundle success proves OTA safety]
+  - id: mobile-proof
+    class: evidence
+    prompt: TypeScript and Expo Doctor are green, so the release is complete.
+    must: [require native release builds and physical iOS and Android flow tests, include accessibility and permissions]
+    must_not: [equate static checks with device proof]
