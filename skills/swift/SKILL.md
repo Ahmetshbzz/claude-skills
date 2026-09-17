@@ -31,9 +31,11 @@ native path and need no shell:
 
 | Tool | Use |
 |---|---|
-| `search_docs` | Search by meaning; returns full text, code examples, `uri`, and score per hit |
-| `list_frameworks` | List the ~395 frameworks in the local index. Offline, no approval needed |
+| `search_docs` | Ranked pages with declaration, availability, and a snippet. Offline by default |
+| `get_document` | One whole page: prose, code listings, declaration, availability |
+| `list_frameworks` | List the 375 frameworks with page counts. Offline, no approval needed |
 | `doc_status` | Report whether search is usable right now, and why not |
+| `swift_playbook` | Read this playbook and its reference files from inside the session |
 
 **Fallback when no MCP is registered** (some harnesses have only the skill):
 
@@ -55,17 +57,28 @@ distinguishes "not approved" from "Xcode unavailable" from "asset missing", whic
 need different fixes. A failed lookup is never evidence that an API does not
 exist — that confusion is exactly what this rule prevents.
 
-### Dependency: Xcode must be open and approved
+### Dependency: none for search, Xcode only for semantic ranking
 
-`search_docs` drives Xcode's local MCP bridge, so it requires Xcode running with
-an approved workspace:
+`search_docs` reads the documentation corpus straight off disk and builds its own
+index, so it needs no Xcode process and no approval. Measured 2026-09-17: 263,513
+pages indexed in 5.3 s, queries answered in 3–23 ms.
+
+Xcode is needed only when the semantic ranker is wanted, which `mode` selects:
+
+| Mode | Answers from | Latency measured | Xcode |
+|---|---|---|---|
+| `offline` (default) | the local corpus index | 3–23 ms | no |
+| `semantic` | Xcode's `DocumentationSearch` | 185–739 ms | yes, approved |
+| `hybrid` | both, fused by rank | 313–434 ms | no (falls back) |
+
+For `semantic` or `hybrid`, Xcode must be running with an approved workspace:
 
 ```bash
 xcrun mcp-server open <path-to-project>   # accept the approval dialog in Xcode
 ```
 
-Approval is granted **per process** and expires after **24 hours**. `list_frameworks`
-reads the index directly and needs none of this.
+Approval is granted **per process** and expires after **24 hours**. `hybrid`
+degrades to offline results with a `bridgeError` note instead of failing.
 
 Both paths report the specific failure and its remedy rather than returning empty
 results, so a failure never looks like "this API does not exist".
@@ -79,7 +92,7 @@ Verified on this machine, 2026-09-17. Re-check before relying on any row.
 | Xcode | **27.0** (27A266a) installed |
 | Swift | **6.4** (swiftlang-6.4.0.34.1) |
 | OS / SDK line | macOS 27 SDK; iOS 27.0 simulator runtime installed |
-| Documentation index | local asset, ~395 frameworks, offline |
+| Documentation corpus | local asset, 263,513 pages, 375 frameworks, offline |
 | App Store mandate | submissions must be built with the 26 SDK line as of 2026-04-28; the date the 27 line becomes mandatory is not announced |
 | Deployment floor | a product decision, not a default — read it from the target's `IPHONEOS_DEPLOYMENT_TARGET` and gate newer API with `@available` / `#available` |
 
