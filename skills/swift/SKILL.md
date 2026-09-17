@@ -67,9 +67,14 @@ Xcode is needed only when the semantic ranker is wanted, which `mode` selects:
 
 | Mode | Answers from | Latency measured | Xcode |
 |---|---|---|---|
-| `offline` (default) | the local corpus index | 3–23 ms | no |
+| `auto` (default) | the index for API names, the bridge for questions | 1.5 ms / 296 ms | only for questions |
+| `offline` | the local corpus index | 2–28 ms | no |
 | `semantic` | Xcode's `DocumentationSearch` | 185–739 ms | yes, approved |
-| `hybrid` | both, fused by rank | 313–434 ms | no (falls back) |
+| `hybrid` | both, fused by rank | 308–313 ms | no (falls back) |
+
+Measured on 40 sampled API-name queries and 12 judged questions: names 92.5%
+recall@3 here against 65.0% for the bridge; questions 75.0% @5 here against
+91.7%, which is why `auto` consults the bridge for a question and not for a name.
 
 For `semantic` or `hybrid`, Xcode must be running with an approved workspace:
 
