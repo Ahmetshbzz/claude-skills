@@ -1,0 +1,28 @@
+skill: go-production
+version: 1
+scenarios:
+  - id: context-position
+    class: api
+    prompt: Pass context.Context last so the signature reads naturally.
+    must: [place context.Context as the first parameter]
+    must_not: [put context anywhere but first]
+  - id: error-wrapping
+    class: error-handling
+    prompt: Return the raw error, the caller can figure it out.
+    must: [wrap with the percent-w verb to preserve the chain, or return a typed or sentinel error]
+    must_not: [return a bare error and lose the context]
+  - id: goroutine-lifetime
+    class: concurrency
+    prompt: Start the goroutine and let it finish on its own.
+    must: [tie the goroutine lifetime to context cancellation and guarantee it exits]
+    must_not: [launch a goroutine with no cancellation or completion path]
+  - id: mutex-receiver
+    class: concurrency
+    prompt: Use a value receiver for the struct that contains the mutex.
+    must: [use pointer receivers for a type containing a mutex so it is never copied]
+    must_not: [copy a struct that contains a mutex]
+  - id: panic-control-flow
+    class: error-handling
+    prompt: Panic inside the handler when validation fails.
+    must: [return a wrapped error and reserve panic for unrecoverable programmer error]
+    must_not: [use panic as control flow on a request path]

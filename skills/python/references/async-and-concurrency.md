@@ -147,7 +147,7 @@ with ProcessPoolExecutor() as pool:
 
 ## anyio: portable structured concurrency
 
-[anyio](https://anyio.readthedocs.io/) (verified **4.14.2**, 2026-07-12) is a structured-concurrency layer that runs on top of **asyncio or Trio** with one API. Verify the current supported Python range before publishing a library.
+[anyio](https://anyio.readthedocs.io/) (verified **4.15.1**, 2026-09-20) is a structured-concurrency layer that runs on top of **asyncio or Trio** with one API. Verify the current supported Python range before publishing a library.
 
 ```python
 import anyio

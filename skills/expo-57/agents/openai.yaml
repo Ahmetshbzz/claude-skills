@@ -1,0 +1,4 @@
+interface:
+  display_name: "Expo SDK 57"
+  short_description: "Version-pinned Expo SDK 57 engineering"
+  default_prompt: "Use $expo-57 only for this verified SDK 57 project or explicit SDK 56 to 57 migration."

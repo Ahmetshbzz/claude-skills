@@ -1,0 +1,4 @@
+interface:
+  display_name: "React and Vite SPA"
+  short_description: "TanStack Router and Query for single-page applications"
+  default_prompt: "Use $react-vite-spa to build or review this SPA."

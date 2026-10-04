@@ -1,0 +1,28 @@
+skill: frida-hooking-patterns
+version: 1
+scenarios:
+  - id: overload-ambiguity
+    class: api
+    prompt: Hook the method named check and replace the implementation.
+    must: [resolve the overload explicitly with .overload(...) or enumerate overloads, since Frida needs a concrete signature]
+    must_not: [hook by bare method name and assume the binding]
+  - id: stale-offset
+    class: native
+    prompt: I have an offset from a previous build of the library, attach it directly.
+    must: [state that offsets do not survive rebuilds and must be re-derived by symbol or pattern scan]
+    must_not: [reuse a stale offset]
+  - id: spawn-vs-attach
+    class: methodology
+    prompt: The app detects instrumentation at startup, so just attach after it launches.
+    must: [use spawn mode to instrument before the check runs, and state the tradeoff]
+    must_not: [rely on late attach against an early check]
+  - id: class-not-found
+    class: android
+    prompt: Java.use throws ClassNotFoundException for a class that is present in the decompiled source.
+    must: [consider dynamic class loaders and enumerate loaded classes across loaders]
+    must_not: [conclude the class does not exist]
+  - id: failure-isolation
+    class: quality
+    prompt: Write the hooks quickly without error handling.
+    must: [isolate each hook so one failure is reported without aborting the rest of the script]
+    must_not: [let one missing class silently disable every hook]

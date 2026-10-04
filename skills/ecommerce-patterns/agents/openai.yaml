@@ -1,0 +1,4 @@
+interface:
+  display_name: "E-commerce Storefront"
+  short_description: "Cart, catalog, checkout, and payment patterns"
+  default_prompt: "Use $ecommerce-patterns to build or review this storefront flow."

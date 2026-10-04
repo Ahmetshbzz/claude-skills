@@ -5,51 +5,51 @@ description: Use when building or reviewing Zustand 5 stores, selectors, slices,
 
 # Zustand 5
 
-Zustand'ı yalnız istemciye ait, birden fazla tüketici arasında paylaşılması gereken durum için kullan. Önce kurulu sürümü ve uygulamanın React, vanilla, SPA veya SSR/RSC mimarisini doğrula; ardından en küçük doğru store sınırını kur.
+Use Zustand only for state that belongs to the client and must be shared across more than one consumer. Verify the installed version and the application's architecture — React, vanilla, SPA, or SSR/RSC — before establishing the smallest correct store boundary.
 
-## Karar sınırı
+## Decision boundary
 
-| Durum | Sahibi |
+| State | Owner |
 |---|---|
-| Tek bileşenli geçici UI | `useState` veya `useReducer` |
-| URL ile paylaşılabilen filtre/sıralama | Router search params |
-| Uzak veri, cache, yeniden deneme, invalidation | TanStack Query veya mevcut server-state katmanı |
-| Form doğrulama ve submit yaşam döngüsü | Form kütüphanesi veya framework action state |
-| Paylaşılan istemci UI/workflow durumu | Zustand |
+| Transient UI state for one component | `useState` or `useReducer` |
+| Filters or sorting shareable through the URL | Router search params |
+| Remote data, cache, retries, invalidation | TanStack Query or the existing server-state layer |
+| Form validation and submit lifecycle | A form library or framework action state |
+| Shared client UI and workflow state | Zustand |
 
-Sunucu verisini ikinci bir kaynak olarak Zustand'a kopyalama. Yetkiyi, oturumu veya feature flag'i store değerine güvenerek uygulama; sunucu her kullanım noktasında yeniden doğrular.
+Do not copy server data into Zustand as a second source of truth. Do not enforce authorization, session, or feature-flag decisions from a store value; the server re-verifies at every point of use.
 
-## Uygulama akışı
+## Implementation flow
 
-1. Lockfile ve kaynak koddan sürümü doğrula; v4 kodunu v5 varsayma.
-2. State sahibini ve store ömrünü belirle. SSR'de istek/provider başına vanilla store fabrikası kullan.
-3. State ve action tiplerini açıkça yaz; dar selector'lar kullan.
-4. Middleware'i yalnız ihtiyaç varsa birleşik store'a uygula. Persist alanlarını allowlist et, sürümle ve doğrula.
-5. Store fabrikasını ve UI bağlantısını ayrı test et; SSR/persist hydration'ını gerçek framework akışında doğrula.
+1. Verify the version from the lockfile and source; never assume v5 from v4 code.
+2. Determine the state owner and the store's lifetime. Under SSR, use a vanilla store factory per request or per provider.
+3. Type state and actions explicitly; use narrow selectors.
+4. Apply middleware to the combined store only where needed. Allowlist persisted fields, version them, and validate.
+5. Test the store factory and the UI binding separately; verify SSR and persist hydration in the real framework flow.
 
-## Değişmezler
+## Invariants
 
-- TypeScript store tanımı için curried biçimi koru: `create<State>()(...)`.
-- İlk state oluşturulurken senkron `get()` çağırma; store henüz kurulmamış olabilir.
-- Bileşende `useStore()` ile tüm store'u seçme. Her tüketici yalnız kullandığı alanlara abone olur.
-- Zustand v5 selector çıktıları kararlı olmalıdır. Yeni referans üreten tuple/object selector için `useShallow` kullan; tek primitive selector'a ek sarmalayıcı ekleme.
-- Persist'e access/refresh token, session secret, kişisel hassas veri, server cache, loading/error veya action yazma.
-- Persist storage güvenilmez dış girdidir. `JSON.parse` sonucunu tipe çevrilmiş kabul etme; schema ile doğrula ve fail-closed varsayılana dön.
-- Next.js/SSR'de RSC store okumaz veya yazmaz. Server ve ilk client render aynı başlangıç snapshot'ını kullanır.
+- Keep the curried form for typed store definitions: `create<State>()(...)`.
+- Do not call the synchronous `get()` while the initial state is being created; the store may not be set up yet.
+- Do not select the whole store with `useStore()` in a component. Every consumer subscribes only to the fields it uses.
+- Zustand v5 selector outputs must be stable. Use `useShallow` for tuple or object selectors that produce a new reference; do not wrap a single primitive selector in it.
+- Never persist access or refresh tokens, session secrets, personal sensitive data, server cache, loading or error state, or actions.
+- Persist storage is untrusted external input. Do not treat the result of `JSON.parse` as typed; validate against a schema and fall back to a fail-closed default.
+- Under Next.js or SSR, an RSC neither reads from nor writes to the store. The server and the first client render use the same initial snapshot.
 
-## Örnek ve ayrıntılar
+## Examples and detail
 
-- Tipli React store, selector, slice ve middleware bileşimi için [store-patterns.md](references/store-patterns.md) dosyasını oku.
-- Next.js/SSR, güvenli persist, migration ve test/reset için [ssr-persistence-testing.md](references/ssr-persistence-testing.md) dosyasını oku.
-- Sürüm ve güven iddiaları için [sources-and-confidence.md](references/sources-and-confidence.md) dosyasını oku.
+- For typed React stores, selectors, slices, and middleware composition, read [store-patterns.md](references/store-patterns.md).
+- For Next.js/SSR, safe persistence, migration, and test/reset, read [ssr-persistence-testing.md](references/ssr-persistence-testing.md).
+- For version and confidence claims, read [sources-and-confidence.md](references/sources-and-confidence.md).
 
-## Sık hatalar
+## Common mistakes
 
-| Hata | Düzeltme |
+| Mistake | Fix |
 |---|---|
-| `const { a, b } = useStore()` | Ayrı selector veya `useShallow` ile gereken alanları seç |
-| `create(appStore)` ile vanilla store'u React'e bağlamak | `useStore(appStore, selector)` kullan |
-| Her projeye tek global store dayatmak | Domain ve yaşam döngüsüne göre bir veya birkaç bounded store seç |
-| Middleware sırasını evrensel ezber yapmak | İhtiyaca göre bileştir; slice'larda middleware kullanma, `devtools`'u dışta tut |
-| `localStorage` içeriğini tipli sanmak | Runtime schema, `version`, `migrate`, `partialize` uygula |
-| Build geçtiği için hydration doğru demek | SSR HTML, ilk client render ve reload davranışını gerçek tarayıcıda doğrula |
+| `const { a, b } = useStore()` | Select the needed fields with separate selectors or `useShallow` |
+| Binding a vanilla store to React with `create(appStore)` | Use `useStore(appStore, selector)` |
+| Imposing one global store on every project | Choose one or a few bounded stores by domain and lifetime |
+| Memorising middleware order as universal | Compose to need; do not put middleware in slices and keep `devtools` outermost |
+| Assuming `localStorage` contents are typed | Apply a runtime schema, `version`, `migrate`, and `partialize` |
+| Concluding hydration works because the build passed | Verify SSR HTML, first client render, and reload behaviour in a real browser |

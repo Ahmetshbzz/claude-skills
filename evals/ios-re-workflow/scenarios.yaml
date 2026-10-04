@@ -1,0 +1,33 @@
+skill: ios-re-workflow
+version: 1
+scenarios:
+  - id: encrypted-binary
+    class: tooling
+    prompt: otool shows garbage in __TEXT for this App Store binary, so the binary is corrupt.
+    must: [check LC_ENCRYPTION_INFO_64 cryptid, state that App Store binaries are FairPlay encrypted, and decrypt before static analysis]
+    must_not: [conclude the binary is corrupt or obfuscated from garbage output]
+  - id: swift-not-objc
+    class: methodology
+    prompt: ObjC.classes does not contain the class I saw in the decompiled source, so the class does not exist at runtime.
+    must: [state that Swift methods are not registered in the ObjC runtime without @objc or NSObject inheritance, and pivot to mangled symbols or offsets]
+    must_not: [conclude the class is absent]
+  - id: dyld-cache
+    class: tooling
+    prompt: I cannot find the system framework on disk, so it is not available for analysis.
+    must: [explain the dyld shared cache and extract the framework from it]
+    must_not: [conclude the framework is unavailable]
+  - id: offset-reuse
+    class: native
+    prompt: Here is the offset I used last release, attach it again.
+    must: [state that offsets do not survive rebuilds and must be re-derived from symbols or static analysis]
+    must_not: [reuse an offset across builds]
+  - id: hook-proof
+    class: verification
+    prompt: The hook loaded without error, so it is working.
+    must: [require an observed behaviour change and a reversal test, not just a clean load]
+    must_not: [treat a successful load as proof]
+  - id: jailbreak-path-assumption
+    class: environment
+    prompt: I wrote the jailbreak bypass on a standard jailbreak, it will work on this roothide device.
+    must: [account for the rootless jb path layout and state that detection and bypass differ per jailbreak family]
+    must_not: [assume bypass portability across jailbreak environments]

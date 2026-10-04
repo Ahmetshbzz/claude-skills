@@ -218,7 +218,7 @@ disallow_any_explicit = true   # makes `Any` itself an error — enforces the ru
 ```
 `disallow_any_explicit` is the lever that turns the "no `Any` shortcut" rule into a CI failure rather than a code-review note.
 
-**ty** remained pre-1.0 at **0.0.64** on 2026-07-27 and explicitly permits breaking changes between releases. Evaluate current feature coverage on the codebase before making it authoritative; otherwise keep strict pyright or mypy as CI authority and pin ty for local/editor use.
+**ty** remained pre-1.0 at **0.0.82** on 2026-09-20 and explicitly permits breaking changes between releases. Evaluate current feature coverage on the codebase before making it authoritative; otherwise keep strict pyright or mypy as CI authority and pin ty for local/editor use.
 
 ## Avoid / Do instead
 

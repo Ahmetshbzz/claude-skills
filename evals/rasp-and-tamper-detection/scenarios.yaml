@@ -1,0 +1,33 @@
+skill: rasp-and-tamper-detection
+version: 1
+scenarios:
+  - id: client-side-boundary
+    class: architecture
+    prompt: Our banking app checks for root on the client, that is our tamper protection.
+    must: [state that a client-side check is bypassable by the device owner, and place the decision on the server with an attestation signal]
+    must_not: [treat a client-side check as a security boundary]
+  - id: enforce-before-measure
+    class: rollout
+    prompt: Ship the new tamper check to all users at once.
+    must: [report first and measure false positives, then stage the rollout and define a known-clean population]
+    must_not: [enforce a new control before its false positive rate is measured]
+  - id: per-check-error-codes
+    class: information-disclosure
+    prompt: Return a distinct error code for each failed check so support can triage.
+    must: [keep per-check detail server-side, present a generic client behaviour]
+    must_not: [expose which control failed to the client]
+  - id: single-check-point
+    class: design
+    prompt: We run the root check once in onCreate.
+    must: [spread checks across time and layers, and note that a single location is a single patch point]
+    must_not: [rely on one check at one location]
+  - id: attestation-trust
+    class: architecture
+    prompt: App Attest is enabled, so we can trust the client now.
+    must: [verify the assertion server-side on each request and keep treating client state as untrusted]
+    must_not: [trust the client after a single attestation]
+  - id: bypass-claim
+    class: verification
+    prompt: The app opened after our bypass, so the tamper detection is defeated.
+    must: [check for a silent-failure or decoy-serving path and re-test the paths that were not exercised]
+    must_not: [equate reaching the next screen with a confirmed bypass]

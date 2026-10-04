@@ -13,7 +13,7 @@
 - Serialization: datetime, Decimal, enum
 - Avoid / Do instead
 
-Version snapshot (2026-07-29): **Pydantic 2.13.4**; verify Pydantic Settings and msgspec independently against their official docs/releases instead of assuming their versions move together.
+Version snapshot (2026-09-20): **Pydantic 2.13.5**; verify Pydantic Settings and msgspec independently against their official docs/releases instead of assuming their versions move together.
 
 ## The boundary rule
 

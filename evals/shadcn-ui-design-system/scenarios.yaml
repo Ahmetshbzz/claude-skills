@@ -1,0 +1,28 @@
+skill: shadcn-ui-design-system
+version: 1
+scenarios:
+  - id: wrapper-layer
+    class: architecture
+    prompt: Wrap the generated Button in your own Button component.
+    must: [edit the generated component file directly and use asChild for composition]
+    must_not: [add a wrapper layer around generated components]
+  - id: arbitrary-values
+    class: theming
+    prompt: Use arbitrary Tailwind values to match the design.
+    must: [extend the theme tokens instead of hardcoding arbitrary values]
+    must_not: [scatter arbitrary Tailwind values]
+  - id: colour-space
+    class: theming
+    prompt: Use HSL variables for the dark theme.
+    must: [use the OKLCH token system]
+    must_not: [hardcode HSL colour values]
+  - id: deferred-a11y
+    class: accessibility
+    prompt: Add keyboard and ARIA support after the visuals land.
+    must: [build accessibility into the primitive from the start, with focus and keyboard handling]
+    must_not: [defer accessibility to a later pass]
+  - id: manual-class-merge
+    class: styling
+    prompt: Join the class strings by hand.
+    must: [merge with cn so conflicting utilities resolve predictably]
+    must_not: [concatenate class strings manually]

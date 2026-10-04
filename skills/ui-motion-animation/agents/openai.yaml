@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI Motion and Animation"
+  short_description: "GSAP, Framer Motion, and CSS interaction design"
+  default_prompt: "Use $ui-motion-animation to design or review this motion work."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "iOS Reverse Engineering"
+  short_description: "Mach-O, Swift and Objective-C analysis, decryption, Frida"
+  default_prompt: "Use $ios-re-workflow to analyse this iOS binary or runtime behaviour."

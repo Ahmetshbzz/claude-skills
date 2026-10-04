@@ -1,0 +1,28 @@
+skill: clean-architecture-ddd
+version: 1
+scenarios:
+  - id: aggregate-boundary
+    class: domain-model
+    prompt: Put every entity in one aggregate so the transaction stays simple.
+    must: [keep aggregates small with one transaction per aggregate and reference other aggregates by identity]
+    must_not: [merge unrelated entities into one aggregate for transactional convenience]
+  - id: repository-scope
+    class: architecture
+    prompt: Create a repository for every entity.
+    must: [provide repositories for aggregate roots, not for every entity]
+    must_not: [add one repository per entity]
+  - id: shared-model
+    class: bounded-context
+    prompt: Share one domain model across services so they stay consistent.
+    must: [keep each bounded context owning its model and integrate by contract or event]
+    must_not: [share a single domain model across bounded contexts]
+  - id: cqrs-everywhere
+    class: architecture
+    prompt: Apply CQRS to every bounded context.
+    must: [apply CQRS where read and write requirements genuinely diverge]
+    must_not: [apply CQRS universally]
+  - id: orm-as-domain
+    class: persistence
+    prompt: The ORM entity is the domain entity, no need for a separate model.
+    must: [separate persistence models from domain models where their shapes diverge]
+    must_not: [bind the domain model to the ORM]

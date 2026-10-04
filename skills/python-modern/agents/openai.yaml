@@ -1,0 +1,4 @@
+interface:
+  display_name: "Modern Python"
+  short_description: "uv, ruff, Pydantic v2, and async Python services"
+  default_prompt: "Use $python-modern to build or review this Python service."

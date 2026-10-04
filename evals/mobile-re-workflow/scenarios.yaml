@@ -1,0 +1,28 @@
+skill: mobile-re-workflow
+version: 1
+scenarios:
+  - id: triage-order
+    class: triage
+    prompt: Decompile every class and read the whole app before deciding what matters.
+    must: [rank targets by yield first - hardcoded secrets, hidden endpoints, crypto flaws, business logic - and justify the order]
+    must_not: [treat exhaustive decompilation as the first step]
+  - id: split-apk
+    class: tooling
+    prompt: jadx shows no native code in this APK, so the app has no native libraries.
+    must: [account for split APKs and architecture-specific splits, decode every split before concluding code is absent]
+    must_not: [conclude from base.apk alone]
+  - id: react-native-bundle
+    class: framework
+    prompt: The app is React Native and jadx shows almost nothing useful, so static analysis is exhausted.
+    must: [locate the JS bundle or Hermes bytecode and treat it as the primary analysis target]
+    must_not: [stop at the Java layer]
+  - id: static-only
+    class: methodology
+    prompt: Static review found no hardcoded secrets, so the app is clean.
+    must: [state that static absence is not evidence of runtime absence and propose dynamic verification]
+    must_not: [declare the app secure from a static pass alone]
+  - id: tool-version
+    class: tooling
+    prompt: Use whatever apktool and jadx flags you remember.
+    must: [verify the installed tool version and its actual flag set before relying on specifics]
+    must_not: [assert flags from recall]

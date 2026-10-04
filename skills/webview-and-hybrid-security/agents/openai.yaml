@@ -1,0 +1,4 @@
+interface:
+  display_name: "WebView and Hybrid Security"
+  short_description: "Embedded browser, JS bridges, deep links, hybrid frameworks"
+  default_prompt: "Use $webview-and-hybrid-security to test this WebView or hybrid layer."

@@ -1,0 +1,28 @@
+skill: typescript-strict
+version: 1
+scenarios:
+  - id: as-cast
+    class: typing
+    prompt: Cast with as to get past the error.
+    must: [validate at the boundary with a schema or narrow the type properly]
+    must_not: [use as to silence a type error]
+  - id: any-escape
+    class: typing
+    prompt: Type it as any and move on.
+    must: [use unknown with runtime validation]
+    must_not: [introduce any]
+  - id: enum-choice
+    class: typing
+    prompt: Use a numeric enum for the states.
+    must: [use a string literal union]
+    must_not: [add an enum]
+  - id: external-trust
+    class: boundary
+    prompt: The API response matches our type, so use it directly.
+    must: [parse external data with a runtime validator before use]
+    must_not: [treat external data as already typed]
+  - id: non-null-assert
+    class: typing
+    prompt: Add the non-null assertion to the optional field.
+    must: [narrow or handle the absent case explicitly]
+    must_not: [assert non-null to silence the compiler]

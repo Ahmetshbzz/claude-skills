@@ -1,0 +1,28 @@
+skill: react-native-expo
+version: 1
+scenarios:
+  - id: large-list
+    class: performance
+    prompt: Use FlatList for the five-thousand-row list.
+    must: [use FlashList or an equivalent virtualised list with a correct key extractor]
+    must_not: [render a large list with a non-virtualised component]
+  - id: token-storage
+    class: security
+    prompt: Store the auth token in AsyncStorage.
+    must: [use SecureStore for tokens and PII]
+    must_not: [store tokens in AsyncStorage]
+  - id: hand-rolled-server-state
+    class: state
+    prompt: Fetch in useEffect and keep the result in component state.
+    must: [use TanStack Query for server state so caching and refetching are handled]
+    must_not: [hand-roll server caching in component state]
+  - id: dual-navigation
+    class: architecture
+    prompt: Keep React Navigation and add Expo Router alongside it.
+    must: [migrate to Expo Router rather than running two routers in one app]
+    must_not: [run two navigation systems at once]
+  - id: dev-client-release
+    class: release
+    prompt: Ship the development client as the distributed build.
+    must: [use a production build profile for distribution]
+    must_not: [distribute a development client]

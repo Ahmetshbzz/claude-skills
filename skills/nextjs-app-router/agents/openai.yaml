@@ -1,0 +1,4 @@
+interface:
+  display_name: "Next.js App Router"
+  short_description: "RSC, Server Actions, and full-stack Next.js"
+  default_prompt: "Use $nextjs-app-router to build or review this Next.js application."

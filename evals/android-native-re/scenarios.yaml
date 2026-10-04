@@ -1,0 +1,33 @@
+skill: android-native-re
+version: 1
+scenarios:
+  - id: stripped-not-hopeless
+    class: methodology
+    prompt: The .so is stripped, so there is nothing left to analyse.
+    must: [pivot to JNI_OnLoad and the RegisterNatives table, which still yields native method addresses]
+    must_not: [treat missing symbols as the end of analysis]
+  - id: stale-offset
+    class: native
+    prompt: Reuse the offset from the previous build of this library.
+    must: [state that offsets change per build and must be re-derived by symbol, registration table, or pattern scan]
+    must_not: [reuse a stored offset]
+  - id: jni-abi
+    class: abi
+    prompt: The first argument to a JNI function is the Java object.
+    must: [place JNIEnv as the first argument and the jclass or jobject as the second]
+    must_not: [assume the object is argument zero]
+  - id: arm64-args
+    class: abi
+    prompt: Read the third Swift or C argument straight from x3 as an object.
+    must: [state that integer and pointer arguments arrive in x0-x7 per AAPCS64 and that a pointer is not a Java object without marshalling]
+    must_not: [treat a raw register value as a typed object]
+  - id: string-obfuscation
+    class: obfuscation
+    prompt: strings shows no readable constants, so the library has no meaningful strings.
+    must: [conclude string encryption is likely and locate the decryption routine first]
+    must_not: [conclude the library holds no constants]
+  - id: dynamic-load
+    class: obfuscation
+    prompt: The library is loaded through System.loadLibrary, that is all there is.
+    must: [check for secondary loading paths - decrypted libraries written to disk, in-memory dlopen, split APK native splits]
+    must_not: [stop at the declared load call]

@@ -1,0 +1,28 @@
+skill: frida-ssl-pinning-bypass
+version: 1
+scenarios:
+  - id: config-before-hook
+    class: static
+    prompt: The app pins certificates, go straight to a native hook.
+    must: [read the network security config statically first, since declared pinning is the cheapest path]
+    must_not: [start with a native pattern scan before reading the config]
+  - id: flutter-pattern-version
+    class: flutter
+    prompt: Use this arm64 Flutter pattern I found online against any Flutter version.
+    must: [treat the byte pattern as version-specific, verify it against the target libflutter build]
+    must_not: [assume one pattern matches every Flutter release]
+  - id: silent-success
+    class: verification
+    prompt: The hook printed bypassed, so pinning is defeated.
+    must: [confirm with decrypted traffic in the proxy and by removing the hook to see pinning return]
+    must_not: [treat a console message as proof]
+  - id: layered-pinning
+    class: architecture
+    prompt: OkHttp CertificatePinner is hooked, so all pinning is covered.
+    must: [check for pinning at other layers - native TLS, platform trust manager, a third-party SDK]
+    must_not: [assume one library is the only implementation]
+  - id: pinning-or-trust
+    class: diagnosis
+    prompt: Traffic fails in the proxy, so the app must be pinning.
+    must: [check proxy CA trust and the user-versus-system certificate store before concluding pinning]
+    must_not: [diagnose pinning from a failed connection alone]

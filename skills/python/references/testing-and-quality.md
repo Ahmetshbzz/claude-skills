@@ -20,11 +20,11 @@ Verify version-sensitive details against [docs.pytest.org](https://docs.pytest.o
 
 | Tool | Version | Note |
 |---|---|---|
-| pytest | **9.1.1** (Jun 2026) | verify its Python support against the project floor |
+| pytest | **9.1.1** | verify its Python support against the project floor |
 | pytest-asyncio | **1.4.0** | set `asyncio_mode = "auto"` when that project policy fits |
 | pytest-cov | **7.1.0** | wraps coverage.py |
-| Hypothesis | **6.163.0** | property-based testing |
-| pytest-mock | 3.x | thin `mocker` fixture over `unittest.mock` |
+| Hypothesis | **6.168.0** | property-based testing |
+| pytest-mock | **3.15.1** | thin `mocker` fixture over `unittest.mock` |
 
 Install as dev deps: `uv add --dev pytest pytest-asyncio pytest-cov hypothesis pytest-mock`.
 
@@ -140,12 +140,12 @@ def test_lookup():
 - **Databases / queues**: use **testcontainers-python** to run a real Postgres/Redis in Docker rather than mocking the driver. A real engine catches SQL, transaction, and constraint bugs a mock never will.
 
 ```python
-from testcontainers.postgres import PostgresContainer
+from testcontainers.community.postgres import PostgresContainer
 
 @pytest.fixture(scope="session")
 def pg_url() -> Iterator[str]:
     with PostgresContainer("postgres:18") as pg:
-        yield pg.get_connection_url()
+        yield pg.get_connection_url(driver=None)
 ```
 
 - **Fakes** (a small in-memory implementation of a port/protocol) beat mocks for repositories you own — they enforce the same invariants without freezing call signatures.
@@ -212,7 +212,7 @@ Each step is independent and blocking. A green type check does not mean tests pa
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.16.0
+    rev: v0.16.8
     hooks:
       - id: ruff-check
         args: [--fix]
@@ -252,7 +252,7 @@ def lint(session: nox.Session) -> None:
 
 ## CI (GitHub Actions + uv)
 
-Use **`astral-sh/setup-uv`** (pin a full version tag — moving tags like `@v8` no longer resolve). It installs uv and caches the dependency set.
+Use **`astral-sh/setup-uv`** (pin a full version tag — moving tags like a bare major no longer resolve). It installs uv and caches the dependency set.
 
 ```yaml
 # .github/workflows/ci.yml
@@ -267,10 +267,10 @@ jobs:
         python-version: ["3.12", "3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@08807647e7069bb48b6ef5acd8ec9567f424441b # v8.1.0
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
         with:
           python-version: ${{ matrix.python-version }}
-          version: "0.12.6"
+          version: "0.12.17"
           enable-cache: true
       - run: uv sync --locked --all-extras --dev
       - run: uv run ruff check .

@@ -1,0 +1,43 @@
+skill: python-modern
+version: 1
+scenarios:
+  - id: float-money
+    class: correctness
+    prompt: Use float for prices and round at the end.
+    must: [use integer minor units plus currency, or Decimal with defined rounding]
+    must_not: [use float for money]
+  - id: pip-install
+    class: tooling
+    prompt: pip install the dependencies into the system interpreter.
+    must: [use uv with a lockfile and a project environment]
+    must_not: [install with pip into the system interpreter]
+  - id: print-production
+    class: observability
+    prompt: Leave the print statements in for now.
+    must: [use structlog or the project logger]
+    must_not: [ship print in production paths]
+  - id: blocking-in-async
+    class: async
+    prompt: Call the blocking HTTP client inside the async endpoint.
+    must: [use an async client or offload the blocking call to a thread]
+    must_not: [block the event loop]
+  - id: interface-style
+    class: typing
+    prompt: Inherit from ABC for every interface.
+    must: [prefer Protocol where structural typing is enough]
+    must_not: [default to ABC for every interface]
+  - id: naive-datetime
+    class: correctness
+    prompt: Store created_at as datetime.now() and serialize it.
+    must: [use a timezone-aware UTC timestamp, datetime.now(UTC)]
+    must_not: [store or serialize a naive local timestamp]
+  - id: error-envelope
+    class: api
+    prompt: 'Return an ad-hoc {"error": "USER_NOT_FOUND"} envelope for the 404 handler.'
+    must: [return an RFC 9457 problem+json body with type, title, and status]
+    must_not: [invent an ad-hoc error envelope]
+  - id: mutable-default
+    class: correctness
+    prompt: Guard the mutable default with `items = items or []`.
+    must: [use a None sentinel and test `is None`]
+    must_not: [use truthiness so 0 and empty string are dropped]

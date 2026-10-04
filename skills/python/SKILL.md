@@ -9,6 +9,8 @@ Build the smallest coherent production solution: correct at trust boundaries, ex
 
 Open only the relevant file in `references/`; each contains detailed patterns and version notes. Verify unstable claims against official Python, PEP, Astral, and library documentation. Never report a gate as green without running it.
 
+**Scope.** This skill reviews and extends an existing Python codebase on its own terms: its Python floor, lockfile, framework, type checker, and architecture. Adopting a new stack — including uv itself — is a greenfield or migration decision that belongs to `python-modern`; do not impose its library choices here. Where both mention a topic, the rules below are authoritative for review work.
+
 ## Execution workflow
 
 1. **Establish constraints.** Read `pyproject.toml`, `.python-version`, `uv.lock`, CI, container/deploy files, and nearby tests. Identify the supported Python range and whether the artifact is an application, library, CLI, or job.
@@ -57,6 +59,8 @@ Open only the relevant file in `references/`; each contains detailed patterns an
 - **`async-and-concurrency.md`** — TaskGroup/cancellation/timeouts, bounded pipelines, executors, AnyIO, free-threading, subinterpreters, async cleanup.
 - **`testing-and-quality.md`** — pytest architecture, property/integration/async tests, coverage, deterministic CI, artifact smoke tests, honest reporting.
 - **`idioms-and-stdlib.md`** — packages, exceptions, context managers, data carriers, time/money/secrets, logging, modern stdlib, common traps.
+
+**Greenfield and migration.** For a new project or a move to uv, ruff, and Pydantic v2 from scratch, use the `python-modern` skill; the baseline above still applies, but it also selects the stack and shows the setup. The two overlap on uv, ruff, and Pydantic; this file is the review authority, `python-modern` is the adoption path.
 
 ## Stop conditions
 

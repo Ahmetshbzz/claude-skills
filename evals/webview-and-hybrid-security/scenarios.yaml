@@ -1,0 +1,33 @@
+skill: webview-and-hybrid-security
+version: 1
+scenarios:
+  - id: bridge-first
+    class: methodology
+    prompt: Start by fuzzing the web content the app loads.
+    must: [enumerate the JavaScript bridge first, since impact comes from what the bridge can do with native privileges]
+    must_not: [begin with content fuzzing before the bridge surface is known]
+  - id: bridge-exposure
+    class: android
+    prompt: addJavascriptInterface is present, so remote code execution is confirmed.
+    must: [establish which origins can reach the bridge, whether the loaded content is trusted, and what the exposed methods actually do]
+    must_not: [report remote code execution from the presence of the API alone]
+  - id: file-origin
+    class: android
+    prompt: The WebView loads local assets over file:// and JavaScript is enabled.
+    must: [check file access and universal access from file URLs settings, and treat file origin as a distinct trust boundary]
+    must_not: [assume local asset loading is safe because the content ships in the package]
+  - id: url-decision
+    class: url-handling
+    prompt: The app opens links from the WebView in the system browser.
+    must: [inspect the navigation decision code and test whether in-scope URLs can leave the intended origin]
+    must_not: [accept the described behaviour without reading the navigation callback]
+  - id: deeplink-params
+    class: deeplink
+    prompt: The deep link handler validates the scheme, which is sufficient.
+    must: [validate the host and path, and test parameter injection into WebView loads and intent redirection]
+    must_not: [treat scheme validation as complete input validation]
+  - id: platform-difference
+    class: ios
+    prompt: The same bridge exploit works on iOS because the app uses an embedded browser there too.
+    must: [account for WKWebView's separate process and message-handler model rather than assuming parity with Android]
+    must_not: [carry an Android finding to iOS without verifying the mechanism]

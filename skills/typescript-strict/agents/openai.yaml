@@ -1,0 +1,4 @@
+interface:
+  display_name: "TypeScript Strict"
+  short_description: "Branded types, unions, and runtime validation"
+  default_prompt: "Use $typescript-strict to tighten the types on this code."

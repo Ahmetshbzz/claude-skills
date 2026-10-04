@@ -1,30 +1,30 @@
 # Store patterns
 
-## İçindekiler
+## Contents
 
-- Kurulum
-- Tipli store
-- Selector kullanımı
-- Slice ve middleware
-- Vanilla erişim
+- Setup
+- Typed store
+- Selector usage
+- Slices and middleware
+- Vanilla access
 
-## Kurulum
+## Setup
 
-Önce mevcut lockfile'ı kontrol et. Paket yoksa Bun ile ekle:
+Check the existing lockfile first. If the package is absent, add it with Bun:
 
 ```bash
 bun add zustand
 ```
 
-Immer gerçekten gerekiyorsa ayrıca ekle:
+Add Immer separately only if you genuinely need it:
 
 ```bash
 bun add immer
 ```
 
-## Tipli store
+## Typed store
 
-State ve action'ı ayır; dışarı tek birleşik tip aç:
+Separate state from actions; export a single combined type:
 
 ```ts
 import { create } from "zustand";
@@ -55,18 +55,18 @@ export const usePreferencesStore = create<PreferencesStore>()((set) => ({
 }));
 ```
 
-Action'ları store içinde tutmak, güncelleme invariant'larını tek yerde toplar. Store dışından `setState` çağırmak yalnız bootstrap, test veya kontrollü entegrasyon sınırında kabul edilir.
+Keeping actions inside the store collects update invariants in one place. Calling `setState` from outside the store is acceptable only at a bootstrap, test, or controlled integration boundary.
 
-## Selector kullanımı
+## Selector usage
 
-Primitive ve action'ları ayrı seçmek en açık varsayılandır:
+Selecting primitives and actions separately is the clearest default:
 
 ```tsx
 const density = usePreferencesStore((state) => state.density);
 const setDensity = usePreferencesStore((state) => state.setDensity);
 ```
 
-Birlikte tüketilen birkaç alan için kararlı sığ seçim kullan:
+For a few fields consumed together, use a stable shallow selection:
 
 ```tsx
 import { useShallow } from "zustand/react/shallow";
@@ -79,11 +79,11 @@ const { density, setDensity } = usePreferencesStore(
 );
 ```
 
-Selector içinde pahalı türetim varsa önce ölç. Sonucu store'a kopyalamak yerine selector veya ayrı memoization katmanı kullan.
+If a selector does expensive derivation, measure first. Rather than copying the result into the store, use a selector or a separate memoisation layer.
 
-## Slice ve middleware
+## Slices and middleware
 
-Slice'lar bağımsız store değildir; birleşik store'un tipli parçalarıdır. Middleware her slice'a değil birleşim noktasına uygulanır. `StateCreator` mutator tuple'ları gerçek middleware zinciriyle aynı olmalıdır; zinciri değiştirince tipleri de derleyerek doğrula.
+Slices are not independent stores; they are typed parts of a combined store. Middleware applies at the composition point, not to each slice. `StateCreator` mutator tuples must match the actual middleware chain — after changing the chain, verify the types by compiling.
 
 ```ts
 import { create, type StateCreator } from "zustand";
@@ -122,8 +122,8 @@ export const useAppStore = create<AppStore>()(
 );
 ```
 
-`persist`, `immer` veya `subscribeWithSelector` eklenirse zincir yalnız kullanılan davranış kadar büyür. `devtools` mümkün olduğunca dışta kalır; sabit bir “her projede doğru” middleware sırası yoktur.
+Adding `persist`, `immer`, or `subscribeWithSelector` grows the chain only by the behaviour actually used. Keep `devtools` outermost where possible; there is no fixed middleware order that is "correct in every project".
 
-## Vanilla erişim
+## Vanilla access
 
-React dışı tüketici veya SSR fabrikası için `createStore` kullan. React bileşenini vanilla store'a `useStore(store, selector)` ile bağla; `create(store)` geçerli adaptör değildir.
+Use `createStore` for non-React consumers or for an SSR factory. Bind a React component to a vanilla store with `useStore(store, selector)`; `create(store)` is not a valid adapter.

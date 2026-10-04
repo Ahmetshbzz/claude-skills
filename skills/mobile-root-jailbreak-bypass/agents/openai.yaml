@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile Root and Jailbreak Bypass"
+  short_description: "Defeat root, jailbreak, and integrity attestation checks"
+  default_prompt: "Use $mobile-root-jailbreak-bypass when this app refuses to run on a rooted or jailbroken device."

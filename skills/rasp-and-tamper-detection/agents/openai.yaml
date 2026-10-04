@@ -1,0 +1,4 @@
+interface:
+  display_name: "RASP and Tamper Detection"
+  short_description: "Runtime app protection: build it, test it, bypass it"
+  default_prompt: "Use $rasp-and-tamper-detection to work on this runtime protection control on either side."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frida SSL Pinning Bypass"
+  short_description: "Defeat certificate pinning to intercept mobile HTTPS"
+  default_prompt: "Use $frida-ssl-pinning-bypass to get this app's HTTPS traffic into Burp or mitmproxy."

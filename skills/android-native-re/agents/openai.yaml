@@ -1,0 +1,4 @@
+interface:
+  display_name: "Android Native Reverse Engineering"
+  short_description: "ARM64, JNI, .so analysis, and native obfuscation"
+  default_prompt: "Use $android-native-re to work through this native library or JNI boundary."

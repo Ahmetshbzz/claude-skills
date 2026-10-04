@@ -1,4 +1,4 @@
 interface:
   display_name: "HeroUI Web"
-  short_description: "HeroUI React v3 web uygulamaları"
+  short_description: "HeroUI React v3 web interfaces"
   default_prompt: "Use $heroui-web to build or review a production HeroUI React interface."

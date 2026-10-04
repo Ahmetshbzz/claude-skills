@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mobile Reverse Engineering"
+  short_description: "APK and IPA static and dynamic analysis workflow"
+  default_prompt: "Use $mobile-re-workflow to plan this APK or IPA assessment and pick the highest-yield target first."

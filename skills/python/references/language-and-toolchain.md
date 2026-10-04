@@ -1,6 +1,6 @@
 # Language & Toolchain
 
-The Python language baseline plus the uv-centric toolchain. For new and migrated projects, use **uv** for project/environment management and Ruff for lint/format. Preserve an existing project's declared workflow unless migration is in scope. This version snapshot is dated **2026-07-29**; re-verify against Python and Astral's official docs/releases.
+The Python language baseline plus the uv-centric toolchain. For new and migrated projects, use **uv** for project/environment management and Ruff for lint/format. Preserve an existing project's declared workflow unless migration is in scope. This version snapshot is dated **2026-09-20**; re-verify against Python and Astral's official docs/releases.
 
 ## Contents
 - Python version baseline
@@ -23,8 +23,10 @@ The Python language baseline plus the uv-centric toolchain. For new and migrated
 | Thing | Value (verify) |
 |---|---|
 | Current at source review | **3.14.7**; verify the current patch before pinning |
-| Still supported | 3.13, 3.12, 3.11, 3.10 (3.9 EOL 2025-10) |
-| In development | 3.15 (alpha/beta) — uv can already install pre-releases |
+| Bugfix | 3.14, 3.13 |
+| Security-only | 3.12 (EOL 2028-10, PEP 693), 3.11 (EOL 2027-10) |
+| Last security year | 3.10 reaches EOL **2026-10**; treat any plan that keeps 3.10 past that date as a migration item |
+| Not released | 3.15 is scheduled for **2026-10-01** (PEP 790) and was still a release candidate at this snapshot; uv can install the pre-releases |
 | Default target | pin to a specific minor (e.g. `requires-python = ">=3.13"`); don't float to "latest" in libraries |
 
 Each minor line gets ~2 years of bugfix + ~3 more of security patches. Libraries should support the oldest non-EOL minor that your users still run; applications should pin one minor and upgrade deliberately.
@@ -53,7 +55,7 @@ Use free-threading only for a measured parallel workload after testing the full 
 
 ## uv: the one tool
 
-uv covers project/dependency management, environments, lockfiles, tools, builds, publishing, and Python installations. The reviewed release was **0.12.6**; verify and pin the chosen version in CI and containers.
+uv covers project/dependency management, environments, lockfiles, tools, builds, publishing, and Python installations. The reviewed release was **0.12.17**; verify and pin the chosen version in CI and containers.
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh   # or: brew install uv
@@ -88,7 +90,7 @@ version = "0.1.0"
 description = "..."
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = ["httpx>=0.28", "pydantic>=2.10"]
+dependencies = ["httpx>=0.28", "pydantic>=2.13"]
 
 [project.optional-dependencies]      # extras exposed to standards-compatible consumers
 cli = ["typer>=0.15"]
@@ -114,7 +116,7 @@ uv add --group docs mkdocs-material  # a named group
 
 ```toml
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.15", "mypy>=1.13"]
+dev = ["pytest>=9.1", "ruff>=0.16.8", "mypy>=2.3"]
 docs = ["mkdocs-material>=9"]
 ```
 
@@ -240,7 +242,7 @@ steps:
 
 ## ruff: lint + format
 
-Ruff is both linter and formatter. The verified release was **0.16.0**, whose default rule set expanded substantially. Pin it, select/ignore rules explicitly, and inspect diagnostics before upgrading; do not combine overlapping formatters or import sorters.
+Ruff is both linter and formatter. The verified release was **0.16.8**; the **0.16.0** line substantially expanded the default rule set (from 708 to 968 rules). Pin it, select/ignore rules explicitly, and inspect diagnostics before upgrading; do not combine overlapping formatters or import sorters.
 
 ```bash
 uvx ruff check . --fix         # lint + autofix

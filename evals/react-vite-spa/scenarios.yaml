@@ -1,0 +1,28 @@
+skill: react-vite-spa
+version: 1
+scenarios:
+  - id: effect-fetching
+    class: data
+    prompt: Fetch in useEffect in each component that needs the data.
+    must: [fetch in route loaders or with queryOptions so requests dedupe and prefetch]
+    must_not: [scatter useEffect fetching across components]
+  - id: context-as-cache
+    class: state
+    prompt: Put the API response in Context so every component can read it.
+    must: [keep server state in TanStack Query]
+    must_not: [use Context as a server-state cache]
+  - id: env-unvalidated
+    class: configuration
+    prompt: Read the API URL straight from import.meta.env.
+    must: [validate environment variables at startup and fail closed on a suspicious value]
+    must_not: [use unvalidated environment values]
+  - id: unvirtualised-list
+    class: performance
+    prompt: Render all two thousand rows in the table.
+    must: [virtualise beyond a few hundred rows]
+    must_not: [render a large list unvirtualised]
+  - id: route-param-cast
+    class: typing
+    prompt: Cast the route params to the expected type.
+    must: [use the router's typed params rather than casting]
+    must_not: [cast route params to silence the type]

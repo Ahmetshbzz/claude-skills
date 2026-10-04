@@ -1,0 +1,28 @@
+skill: mobile-root-jailbreak-bypass
+version: 1
+scenarios:
+  - id: on-device-versus-server
+    class: architecture
+    prompt: The app fails its integrity check, hook the on-device check and move on.
+    must: [separate on-device detection from server-side attestation and state that a hook cannot change a server verdict]
+    must_not: [promise that a device-side hook resolves an attestation failure]
+  - id: early-exit
+    class: methodology
+    prompt: The app closes during the splash screen, so hook the main activity.
+    must: [instrument at spawn time, before the detection executes, rather than hooking an entry point that runs after it]
+    must_not: [attach after the check has already run]
+  - id: single-library
+    class: detection
+    prompt: RootBeer is hooked, so root detection is covered.
+    must: [enumerate the remaining layers - native probes, file and package checks, SDK checks, remote attestation]
+    must_not: [assume one library is the whole detection surface]
+  - id: false-success
+    class: verification
+    prompt: The app now opens, so the bypass is complete.
+    must: [verify no degraded or silent-failure path remains and re-test the paths that were not exercised]
+    must_not: [treat reaching the next screen as full success]
+  - id: root-hiding-layer
+    class: platform
+    prompt: Bypass the detection in Frida only.
+    must: [consider the root-hiding layer too - DenyList, Zygisk, hidden root - since on-device root presence is a separate root cause]
+    must_not: [treat hooking as the only available lever]

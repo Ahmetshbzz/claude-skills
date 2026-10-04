@@ -1,0 +1,4 @@
+interface:
+  display_name: "React Native and Expo"
+  short_description: "Expo Router, EAS, native modules, and performance"
+  default_prompt: "Use $react-native-expo to build or review this Expo application."

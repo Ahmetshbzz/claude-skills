@@ -1,0 +1,28 @@
+skill: ui-motion-animation
+version: 1
+scenarios:
+  - id: reduced-motion
+    class: accessibility
+    prompt: Skip reduced-motion handling, the animation is subtle.
+    must: [handle prefers-reduced-motion]
+    must_not: [ship motion that ignores the user's motion preference]
+  - id: layout-properties
+    class: performance
+    prompt: Animate width and top for the reveal.
+    must: [animate transform and opacity to avoid layout reflow]
+    must_not: [animate layout-triggering properties]
+  - id: cleanup
+    class: lifecycle
+    prompt: Use useEffect with gsap.context and clean it up by hand.
+    must: [use the useGSAP hook, which handles cleanup]
+    must_not: [hand-roll gsap context cleanup inside useEffect]
+  - id: tool-mismatch
+    class: tooling
+    prompt: Use GSAP for the modal enter and exit driven by React state.
+    must: [use Framer Motion with AnimatePresence for React-state-driven enter and exit]
+    must_not: [drive React state transitions with a timeline library]
+  - id: blocking-animation
+    class: performance
+    prompt: Animate the hero and block until it finishes.
+    must: [keep animation off the critical path and never block interaction]
+    must_not: [block render or input on animation completion]

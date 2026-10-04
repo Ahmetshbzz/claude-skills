@@ -1,0 +1,4 @@
+interface:
+  display_name: "Clean Architecture and DDD"
+  short_description: "Domain modelling, bounded contexts, CQRS, event-driven design"
+  default_prompt: "Use $clean-architecture-ddd to design or review this domain boundary."

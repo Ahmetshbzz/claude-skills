@@ -1,0 +1,4 @@
+interface:
+  display_name: "Frida Hooking Patterns"
+  short_description: "Runtime instrumentation for Android, iOS, and native code"
+  default_prompt: "Use $frida-hooking-patterns to write the hook for this runtime behaviour."

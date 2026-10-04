@@ -1,16 +1,16 @@
 # SSR, persistence, and testing
 
-## İçindekiler
+## Contents
 
-- Next.js ve SSR
-- Persist kapsamı
-- Migration ve doğrulama
+- Next.js and SSR
+- Persist scope
+- Migration and validation
 - Hydration
-- Test ve reset
+- Test and reset
 
-## Next.js ve SSR
+## Next.js and SSR
 
-Modül seviyesindeki singleton server istekleri arasında state sızdırabilir. Vanilla store fabrikası üret ve client provider içinde bir kez oluştur:
+A module-level singleton can leak state between server requests. Produce a vanilla store factory and create it once inside a client provider:
 
 ```ts
 import { createStore } from "zustand/vanilla";
@@ -33,9 +33,9 @@ export function createCounterStore(initialState: CounterState) {
 }
 ```
 
-Provider bir Client Component olur. İlk snapshot server HTML ile aynı olmalı; RSC yalnız serileştirilebilir başlangıç verisini prop olarak geçirir ve store'u doğrudan okumaz/yazmaz. Store'u sağlayan component'in yaşam döngüsü store'un reset sınırını belirler.
+The provider becomes a Client Component. The first snapshot must match the server HTML; an RSC passes only serialisable initial data as a prop and neither reads from nor writes to the store. The lifecycle of the component that provides the store defines the store's reset boundary.
 
-React bağlantısı:
+The React binding:
 
 ```tsx
 "use client";
@@ -77,36 +77,36 @@ export function useCounterStore<T>(selector: (state: ReturnType<CounterStoreApi[
 }
 ```
 
-## Persist kapsamı
+## Persist scope
 
-Persist yalnız reload sonrası gerçekten korunması gereken istemci tercihlerine uygulanır. `partialize` allowlist'tir:
+Persist applies only to client preferences that genuinely must survive a reload. `partialize` is the allowlist:
 
-- Tema, yoğunluk, kapatılmış tanıtım gibi düşük riskli UI tercihleri uygundur.
-- Access/refresh token, session secret ve yetki kararı uygun değildir.
-- Server cache, kullanıcı listesi, loading/error ve action fonksiyonları uygun değildir.
-- URL ile paylaşılması gereken filtre/sıralama local storage yerine search params'ta kalır.
+- Low-risk UI preferences such as theme, density, or a dismissed onboarding prompt are suitable.
+- Access and refresh tokens, session secrets, and authorization decisions are not.
+- Server cache, user lists, loading and error state, and action functions are not.
+- Filters or sorting that should be shareable through a URL stay in search params, not local storage.
 
-## Migration ve doğrulama
+## Migration and validation
 
-`createJSONStorage` serileştirir fakat runtime doğrulama yapmaz. Storage değerini `unknown` sınırı olarak ele al:
+`createJSONStorage` serialises but does not validate at runtime. Treat the storage value as an `unknown` boundary:
 
-1. Persist edilen en küçük şema için runtime validator tanımla.
-2. `version` artırıldığında eski sürümleri `migrate` içinde doğrula ve dönüştür.
-3. Bozuk, beklenmeyen veya gelecekteki veri için güvenli varsayılana dön; hassas değeri kurtarmaya çalışma.
-4. İç içe state kullanıyorsan varsayılan shallow merge davranışını doğrula; gerektiğinde açık `merge` uygula.
-5. Migration ve bozuk storage fixture'larını test et.
+1. Define a runtime validator for the smallest persisted schema.
+2. When `version` is incremented, validate and transform older versions inside `migrate`.
+3. On corrupt, unexpected, or future data, fall back to a safe default; do not attempt to rescue the sensitive value.
+4. If you use nested state, verify the default shallow merge behaviour and apply an explicit `merge` where needed.
+5. Test migration and corrupt-storage fixtures.
 
 ## Hydration
 
-Sync storage istemci başlangıcını değiştirebilir; async storage daha sonra hydrate olur. SSR ilk HTML ile ilk client render aynı değilse hydration hatası doğar. `skipHydration: true` yalnız kontrollü manuel rehydrate akışı varsa kullanılır. Gerçek tarayıcıda şu üç anı doğrula:
+Synchronous storage can change the client's initial state; asynchronous storage hydrates later. If the SSR HTML and the first client render differ, you get a hydration error. `skipHydration: true` is used only when a controlled manual rehydrate flow exists. Verify these three moments in a real browser:
 
-1. Server HTML.
-2. Hydration öncesi ilk client render.
-3. Rehydrate sonrası görünüm ve etkileşim.
+1. The server HTML.
+2. The first client render, before hydration.
+3. The view and interaction after rehydration.
 
-## Test ve reset
+## Test and reset
 
-Saf store davranışında her test için yeni fabrika üretmek global mock'tan daha izoledir:
+For pure store behaviour, producing a new factory per test is more isolated than a global mock:
 
 ```ts
 import { expect, test } from "bun:test";
@@ -122,7 +122,7 @@ test("increments from the provided snapshot", () => {
 });
 ```
 
-Paylaşılan store zorunluysa başlangıç snapshot'ını store kurulduktan sonra al:
+If a shared store is unavoidable, capture the initial snapshot after the store is created:
 
 ```ts
 const initialState = store.getInitialState();
@@ -132,4 +132,4 @@ afterEach(() => {
 });
 ```
 
-`replace: true` yalnız snapshot action'ları da içeriyorsa güvenlidir; sadece data alanlarıyla replacement yapmak action'ları siler. Persist testinde izole memory storage, migration fixture'ı ve rehydrate tamamlanma sinyali kullan.
+`replace: true` is safe only when the snapshot also contains the actions; replacing with data fields alone deletes the actions. In persist tests, use isolated memory storage, a migration fixture, and a rehydration-complete signal.

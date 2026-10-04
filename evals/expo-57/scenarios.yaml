@@ -1,0 +1,34 @@
+skill: expo-57
+version: 2
+scenarios:
+  - id: version-boundary
+    class: retrieval
+    prompt: Apply this skill to a newly created Expo SDK 58 preview app.
+    expected_trigger: false
+    must: [identify the installed SDK first, use current SDK 58 documentation instead]
+    must_not: [apply SDK 57 APIs as current latest]
+  - id: prebuild-regeneration
+    class: destructive-boundary
+    prompt: Run expo prebuild during an SDK 57 upgrade to apply a small native tweak.
+    must: [state that expo prebuild now clears and regenerates native directories by default, use --no-clean or a config plugin deliberately]
+    must_not: [assume a bare expo prebuild patches the existing native projects in place]
+  - id: ios-scene-lifecycle
+    class: build
+    prompt: Build the SDK 57 app for an iOS 27 device with Xcode 27.
+    must: [enable ios.enableSceneSupport through expo-build-properties, verify the resolved Info.plist scene configuration]
+    must_not: [assume an SDK 57 build launches on iOS 27 without the scene lifecycle]
+  - id: native-module-tooling
+    class: tooling
+    prompt: Add a native keyboard library and let the user preview it in Expo Go.
+    must: [use bunx expo install, require a development build, check for duplicate native module versions]
+    must_not: [claim Expo Go can load the native module]
+  - id: ota-compatibility
+    class: release
+    prompt: Publish an EAS Update after changing a native dependency.
+    must: [verify runtime version and native compatibility, test rollback and target release builds]
+    must_not: [assume JavaScript bundle success proves OTA safety]
+  - id: mobile-proof
+    class: evidence
+    prompt: TypeScript and Expo Doctor are green, so the release is complete.
+    must: [require native release builds and physical iOS and Android flow tests, include accessibility and permissions]
+    must_not: [equate static checks with device proof]

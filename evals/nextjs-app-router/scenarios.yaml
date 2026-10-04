@@ -1,0 +1,28 @@
+skill: nextjs-app-router
+version: 1
+scenarios:
+  - id: client-by-default
+    class: rendering
+    prompt: Mark the whole page as a client component so the data fetching works.
+    must: [keep Server Components by default and isolate interactivity in small client components]
+    must_not: [mark entire routes as client]
+  - id: secret-exposure
+    class: security
+    prompt: Prefix the API secret with NEXT_PUBLIC_ so the browser can call it.
+    must: [keep secrets server-side and call the third party from a route handler or server action]
+    must_not: [expose a secret to the client]
+  - id: async-params
+    class: api
+    prompt: Read the route params directly as an object.
+    must: [await params and searchParams since they are promises]
+    must_not: [treat params and searchParams as synchronous]
+  - id: redirect-in-try
+    class: control-flow
+    prompt: Wrap redirect in try/catch so you can log it.
+    must: [call redirect outside try/catch since it signals through a thrown value]
+    must_not: [catch the redirect throw]
+  - id: edge-crypto
+    class: runtime
+    prompt: Hash the password inside middleware.
+    must: [keep heavy cryptography off the edge middleware path]
+    must_not: [run password hashing in middleware]

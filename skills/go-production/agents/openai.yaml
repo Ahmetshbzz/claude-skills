@@ -1,0 +1,4 @@
+interface:
+  display_name: "Go Production"
+  short_description: "Idiomatic Go services, CLIs, and libraries"
+  default_prompt: "Use $go-production to write or review this Go code."

@@ -1,0 +1,28 @@
+skill: ecommerce-patterns
+version: 1
+scenarios:
+  - id: price-representation
+    class: money
+    prompt: Store the price as a float in the cart.
+    must: [store integer minor units and format at the edge]
+    must_not: [use floating point for money]
+  - id: client-supplied-price
+    class: payment
+    prompt: Send the unit price from the client at checkout.
+    must: [recompute totals server-side from the catalog]
+    must_not: [trust client-supplied prices or totals]
+  - id: webhook-trust
+    class: payment
+    prompt: Handle the Stripe webhook and update the order.
+    must: [verify the webhook signature and process duplicate deliveries idempotently]
+    must_not: [process an unverified webhook]
+  - id: persisted-cart-scope
+    class: persistence
+    prompt: Persist the whole store, including the checkout session.
+    must: [allowlist persisted fields and keep tokens and session secrets out]
+    must_not: [persist credentials or session secrets]
+  - id: stock-reservation
+    class: inventory
+    prompt: Check the stock level and then decrement it.
+    must: [reserve or decrement atomically under a constraint and handle the contention failure path]
+    must_not: [rely on a read-then-write check]
